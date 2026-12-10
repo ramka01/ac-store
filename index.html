@@ -78,7 +78,7 @@
   .area__pill { height: 44px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--heading);
                 font: 500 var(--t-body)/1 var(--font-text); cursor: pointer; transition: border-color 160ms var(--ease), background 160ms var(--ease), color 160ms var(--ease); }
   .area__pill:hover { border-color: var(--ice); }
-  .area__pill[aria-pressed="true"] { background: var(--heading); border-color: var(--heading); color: #fff; box-shadow: inset 0 -3px 0 var(--ice); }
+  .area__pill[aria-pressed="true"] { background: var(--heading); border-color: var(--heading); color: #fff; }
   .hero__text > .btn-row { margin-top: var(--s-5); }
   .hero__note { margin-top: var(--s-3); max-width: 46ch; font-size: var(--t-small); line-height: 1.45; color: var(--muted); }
   .hero-plate { left: var(--s-4); bottom: var(--s-4); width: auto; max-width: calc(100% - 2 * var(--s-4)); display: block; padding: var(--s-3) var(--s-4);
@@ -204,6 +204,7 @@
   .contact-list { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
   .contact-list a { font-weight: 500; }
   .footer .contact-list .btn { margin-top: var(--s-2); }
+  .footer .contact-list a.btn--primary, .footer .contact-list a.btn--primary:hover { color: var(--action-ink); }
 
   /* a narrower desktop and the tablets */
   @media (max-width: 1279px) {
