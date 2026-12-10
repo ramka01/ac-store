@@ -1,30 +1,16 @@
 /*
- * AirFlow — настройки сайта.
- * Всё, что помечено DEMO, — демонстрационные значения. Замените их реальными данными компании.
+ * AIRFLOW — единый источник контактов сайта.
+ * Телефон, WhatsApp, Instagram, города и часы работы берутся только отсюда:
+ * js/site.js подставляет их во все ссылки и подписи страницы.
+ * Цены на сайте не публикуются: стоимость считаем индивидуально в WhatsApp.
  */
 window.AIRFLOW_CONFIG = {
-  brand: 'AirFlow',
-
-  // DEMO: контакты. Замените на реальные.
-  demoContacts: true,
-  phoneDisplay: '+7 (700) 000-00-00',
-  phoneHref: '+77000000000',
-  whatsapp: '77000000000',          // номер для wa.me, только цифры
-  email: 'info@airflow.example',
-  address: '',                      // например: 'г. Алматы, ул. …' — пустая строка = адрес не показывается
-  hours: 'Пн–Сб, 9:00–19:00 (демо)',
-  mapEmbedUrl: '',                  // ссылка на карту (2ГИС / Яндекс / Google) — появится кнопка «Открыть карту»
-
-  /*
-   * Точка интеграции заявок.
-   * Укажите URL вашего backend (POST, JSON). Пустая строка — сайт работает в демо-режиме:
-   * заявка НЕ отправляется, посетителю честно показывается сообщение и кнопка «Отправить в WhatsApp».
-   *
-   * Тело запроса: { type: 'lead', name, phone, service, comment, page, createdAt }
-   * Ожидаемый ответ: HTTP 2xx.
-   */
-  leadEndpoint: '',
-
-  currency: '₸',
-  locale: 'ru-RU'
+  brand: 'AIRFLOW',
+  cities: ['Алматы', 'Астана'],
+  phoneDisplay: '+7 702 921 6784',
+  phoneRaw: '+77029216784',
+  whatsappNumber: '77029216784',
+  instagramUrl: 'https://www.instagram.com/airflow.hvac.kz/',
+  instagramHandle: '@airflow.hvac.kz',
+  workHours: 'Пн–Сб, 09:00–19:00'
 };

@@ -1,31 +1,65 @@
-/* AirFlow — контакты из js/config.js, адрес приёма заявок и маска телефона.
-   Меню, проверку формы, отправку и анимации делает assets/system.js. */
+/* AIRFLOW — контакты из js/config.js, подбор по площади, кнопки WhatsApp и форма заявки.
+   Меню, проверку полей формы и анимации делает assets/system.js. */
 (() => {
   'use strict';
   const C = window.AIRFLOW_CONFIG || {};
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const waLink = text => 'https://wa.me/' + String(C.whatsapp || '').replace(/\D/g, '') + (text ? '?text=' + encodeURIComponent(text) : '');
+  const wa = text => 'https://wa.me/' + String(C.whatsappNumber || '').replace(/\D/g, '') + (text ? '?text=' + encodeURIComponent(text) : '');
+  const hello = 'Здравствуйте! ';
 
-  /* контакты */
+  /* контакты: всё из config.js, в разметке номеров и ссылок нет */
+  const cities = (C.cities || []).join(' • ');
+  $$('[data-cities]').forEach(e => { e.textContent = cities; });
+  $$('[data-cities-and]').forEach(e => { e.textContent = (C.cities || []).join(' и '); });
   if (C.phoneDisplay) $$('[data-phone]').forEach(e => { e.textContent = C.phoneDisplay; });
-  if (C.phoneHref) $$('[data-tel]').forEach(a => { a.href = 'tel:' + C.phoneHref; });
-  if (C.whatsapp) $$('[data-wa]').forEach(a => { a.href = waLink('Здравствуйте! Хочу проконсультироваться по кондиционерам.'); });
-  if (C.email) {
-    // a stand-in address on .example is never printed: the link keeps its words until the real e-mail is set
-    if (!/\.example$/i.test(C.email)) $$('[data-email]').forEach(e => { e.textContent = C.email; });
-    $$('[data-mail]').forEach(a => { a.href = 'mailto:' + C.email; });
-    const form = $('#leadForm'); if (form) form.action = 'mailto:' + C.email;
-  }
-  if (C.hours) $$('[data-hours]').forEach(e => { e.textContent = C.hours; });
-  if (C.demoContacts === false) $('#contactsNote')?.remove();
-  if (C.address) { $('#addrText').textContent = C.address; $('#addrItem').hidden = false; }
-  if (C.mapEmbedUrl && /^https:\/\//.test(C.mapEmbedUrl)) { $('#mapLink').href = C.mapEmbedUrl; $('#mapItem').hidden = false; }
+  if (C.phoneRaw) $$('[data-tel]').forEach(a => { a.href = 'tel:' + C.phoneRaw; });
+  if (C.whatsappNumber) $$('[data-wa]').forEach(a => {
+    const t = a.dataset.wa;
+    a.href = wa(t ? hello + t : '');
+    a.target = '_blank'; a.rel = 'noopener';
+  });
+  if (C.instagramUrl) $$('[data-ig]').forEach(a => { a.href = C.instagramUrl; a.target = '_blank'; a.rel = 'noopener'; });
+  if (C.instagramHandle) $$('[data-ig-handle]').forEach(e => { e.textContent = C.instagramHandle; });
+  if (C.workHours) $$('[data-hours]').forEach(e => { e.textContent = C.workHours; });
   const y = $('#year'); if (y) y.textContent = new Date().getFullYear();
 
-  /* заявки: адрес backend из config.js (POST); без него форма открывает письмо на email из config.js */
+  /* первый экран: площадь в один тап меняет текст главной кнопки и сообщение в WhatsApp */
+  const cta = $('#heroWa');
+  const ctaText = $('#heroWaText');
+  const pickArea = btn => {
+    const area = btn.dataset.area;
+    $$('[data-area]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    if (ctaText) ctaText.textContent = 'Рассчитать на ' + area + ' в WhatsApp';
+    if (cta && C.whatsappNumber) cta.href = wa(hello + 'Нужен подбор кондиционера и монтаж под ключ для помещения ' + area + '. Подскажите подходящие модели и стоимость.');
+  };
+  $$('[data-area]').forEach(b => b.addEventListener('click', () => pickArea(b)));
+  const first = $('[data-area][aria-pressed="true"]') || $('[data-area]');
+  if (first) pickArea(first);
+
+  /* заявка: без сервера, проверенные поля уходят готовым сообщением в WhatsApp */
   const form = $('#leadForm');
-  if (form && C.leadEndpoint) form.dataset.endpoint = C.leadEndpoint;
+  if (form) {
+    const status = $('[data-form-status]', form);
+    const citySel = $('#f-city');
+    if (citySel && C.cities) C.cities.forEach(c => citySel.add(new Option(c, c)));
+    form.addEventListener('submit', e => {
+      // неполные поля подсвечивает system.js (он слушает submit следом за нами)
+      if (!form.checkValidity()) return;
+      e.preventDefault();
+      const d = new FormData(form);
+      const text = [
+        'Заявка с сайта AIRFLOW',
+        'Город: ' + d.get('city'),
+        'Задача: ' + d.get('task'),
+        'Телефон: ' + d.get('phone')
+      ].join('\n');
+      const url = wa(text);
+      const win = window.open(url, '_blank', 'noopener');
+      if (!win) location.href = url;
+      setTimeout(() => { if (status) status.textContent = 'Открыли WhatsApp с готовым сообщением. Нажмите «Отправить» в чате, и мы ответим в рабочее время.'; }, 0);
+    });
+  }
 
   /* маска телефона: +7 (7xx) xxx-xx-xx */
   function fmtPhone(v) {
@@ -35,8 +69,7 @@
     else if (r[0] === '8') r = r.slice(1);
     else if (r.length > 10 && r[0] === '7') r = r.slice(1);
     if (!r && !t.startsWith('+7')) return '';
-    const d = '7' + r.slice(0, 10);
-    const p = [d.slice(1, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)];
+    const p = [r.slice(0, 3), r.slice(3, 6), r.slice(6, 8), r.slice(8, 10)];
     let s = '+7';
     if (p[0]) s += ' (' + p[0] + (p[0].length === 3 ? ')' : '');
     if (p[1]) s += ' ' + p[1];
