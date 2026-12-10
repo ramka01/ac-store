@@ -92,6 +92,12 @@ document.addEventListener('click', e => {
   if (t.dataset.close !== undefined && layer && layer.contains(t)) { closeLayer(t.tagName === 'A'); }
 });
 
+/* ───────── services: a click anywhere on a card runs its own button ───────── */
+$$('.sv').forEach(card => {
+  const b = $('[data-service],[data-consult]', card);
+  if (b) card.addEventListener('click', e => { if (!e.target.closest('button, a')) b.click(); });
+});
+
 /* ───────── reviews slider (only when the block is on the page) ───────── */
 const slider = $('#slider'), dots = $('#dots');
 if (slider && dots) {
