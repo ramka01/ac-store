@@ -70,7 +70,8 @@
   .area__pill[aria-pressed="true"] { background: var(--heading); border-color: var(--heading); color: #fff; box-shadow: inset 0 -3px 0 var(--ice); }
   .hero__text > .btn-row { margin-top: var(--s-5); }
   .hero-plate { left: var(--s-4); bottom: var(--s-4); width: auto; max-width: calc(100% - 2 * var(--s-4)); display: block; padding: var(--s-3) var(--s-4);
-                background: #fff; font-size: var(--t-small); font-weight: 500; color: var(--heading); border-left: 3px solid var(--ice); }
+                background: #fff; font-size: var(--t-small); font-weight: 500; color: var(--heading); border: 1px solid var(--line); }
+  .hero-plate::before { content: ""; display: inline-block; width: .5em; height: .5em; margin-right: .5em; border-radius: 50%; background: var(--ice); vertical-align: .1em; }
   .hero__trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4) var(--gutter); margin: 0; padding: var(--s-4) 0 0;
                  border-top: 1px solid var(--line); list-style: none; }
   .hero__trust li { display: flex; align-items: center; gap: var(--s-3); font-weight: 500; color: var(--heading); line-height: 1.3; }
