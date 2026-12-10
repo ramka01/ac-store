@@ -10,7 +10,7 @@ css/styles.css      дизайн-система и стили секций, по
 js/config.js        контакты, города, часы работы, приём заявок  ← начните отсюда
 js/app.js           меню, консультация, формы, FAQ, навигация
 assets/             фотографии AIRFLOW (JPEG), логотипы, favicon
-assets/fonts/       шрифты Manrope и Onest (WOFF2, лицензия SIL OFL)
+assets/fonts/       шрифт Manrope из Google Fonts, 400–800 (WOFF2, лицензия SIL OFL)
 share.jpg           картинка для превью ссылки в мессенджерах и соцсетях
 ```
 
