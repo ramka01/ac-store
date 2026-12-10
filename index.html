@@ -41,14 +41,25 @@
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
 <link rel="modulepreload" href="assets/moments/picture-develops/moment.js">
-<!-- page CSS: the client's own colours (headings, rules, the ice accent) and the parts the kit lacks -->
+<!-- page CSS: the client's own colours (headings, rules, the ice accent), the section grounds and the parts the kit lacks -->
 <style>
-  :root { --line: #e2e8f0; --heading: #15345b; --ice: #0ea5e9;
+  :root { --line: #e2e8f0; --heading: #15345b; --ice: #0ea5e9; --tint: #eaf1f8;
           --shadow-soft: 0 1px 2px rgb(21 52 91 / .04), 0 10px 28px -14px rgb(21 52 91 / .16); }
   h1, h2, h3 { color: var(--heading); }
   h1, h2 { font-weight: 500; }
   h2, .t-h2 { font-size: calc(var(--t-h2) * .78); }
   .card, .form-card { background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+  /* photographs: cover, each cropped round the master's face or the unit (--fp per picture) */
+  .pic { position: relative; margin: 0; border-radius: var(--r-md); overflow: hidden; background: var(--tint); }
+  .pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fp, 50% 35%); }
+
+  /* visual rhythm: the grounds alternate #F3F6FA / #FFFFFF, the standards on a soft blue */
+  #equipment, #works, #faq, .footer { background: #fff; }
+  #install, #request { background: var(--bg); }
+  #standards { background: var(--tint); }
+  /* compact bands (standards, FAQ, request): as tall as what they hold, not a full screen */
+  main > .section.section--compact:not(.hero) { height: auto; min-height: 0; padding: var(--section-band) 0 calc(var(--section-band) + var(--bar)); }
+  main > .section.section--compact:not(.hero) > .wrap { height: auto; }
 
   /* header: the mark, the two cities, four plain links, the phone and WhatsApp */
   .nav__logo img { height: 40px; }
@@ -59,7 +70,7 @@
   .nav__actions { gap: var(--s-4); align-items: center; }
   .btn .wa-ico { width: 20px; height: 20px; flex: none; }
 
-  /* 01 hero: the split; the trust bar is the hero's docked row (the kit's second grid row) */
+  /* 01 hero: the split; the photograph kept at 4:3 so the unit stays a third of the frame */
   .hero--split h1 { font-size: calc(var(--ly-h1) * .62); }
   .hero__text > .area { margin-top: var(--s-5); }
   .area .t-label { margin-bottom: var(--s-2); }
@@ -69,6 +80,7 @@
   .area__pill:hover { border-color: var(--ice); }
   .area__pill[aria-pressed="true"] { background: var(--heading); border-color: var(--heading); color: #fff; box-shadow: inset 0 -3px 0 var(--ice); }
   .hero__text > .btn-row { margin-top: var(--s-5); }
+  .hero__note { margin-top: var(--s-3); max-width: 46ch; font-size: var(--t-small); line-height: 1.45; color: var(--muted); }
   .hero-plate { left: var(--s-4); bottom: var(--s-4); width: auto; max-width: calc(100% - 2 * var(--s-4)); display: block; padding: var(--s-3) var(--s-4);
                 background: #fff; font-size: var(--t-small); font-weight: 500; color: var(--heading); border: 1px solid var(--line); }
   .hero-plate::before { content: ""; display: inline-block; width: .5em; height: .5em; margin-right: .5em; border-radius: 50%; background: var(--ice); vertical-align: .1em; }
@@ -76,48 +88,85 @@
                  border-top: 1px solid var(--line); list-style: none; }
   .hero__trust li { display: flex; align-items: center; gap: var(--s-3); font-weight: 500; color: var(--heading); line-height: 1.3; }
   .hero__trust img { width: 24px; height: 24px; flex: none; }
+  @media (min-width: 1280px) {
+    .cats { grid-template-rows: minmax(150px, 1fr) repeat(4, auto); }
+    .cats > .card.cat { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: var(--s-3); }
+  }
+  @media (min-width: 1024px) {
+    .jobs { grid-template-rows: minmax(160px, 1fr) auto; }
+    .jobs > .card.job { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: var(--s-4); }
+    /* 6:5 keeps the indoor unit at about a third of the frame's width; the block sits mid-screen with the trust bar under it */
+    .hero--split .hero__media { height: auto; aspect-ratio: 6 / 5; align-self: start; }
+    main > section.hero { height: auto; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+    main > section.hero > .wrap { flex: 1 0 auto; height: auto; justify-content: safe center; }
+    main > .hero > .wrap > .hero__grid { flex: none; height: auto; }
+  }
 
   /* 02 equipment: four category cards, the photograph takes what the card leaves */
+  .eq-head { max-width: none; }
+  /* the lead on the left line, the brands and the right-hand leads on the split line (column 7) */
+  .eq-sub, .head-split { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-4); align-items: end; }
+  .eq-sub > p, .head-split > h2 { grid-column: 1 / span 6; }
+  .eq-sub > .brand-row, .head-split > p { grid-column: 7 / -1; }
+  .head-split { max-width: none; }
+  .brand-row { display: grid; gap: var(--s-2); justify-items: start; }
+  .brand-row ul { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+  .brand-row li { display: inline-flex; align-items: center; height: 32px; padding: 0 var(--s-3); border-radius: 999px; background: var(--bg);
+                  border: 1px solid var(--line); font-size: var(--t-small); font-weight: 600; letter-spacing: .02em; color: var(--heading); }
+  .eq-head .brand-row .t-label { margin: 0; font-size: var(--t-small); line-height: 1.4; color: var(--muted); }
   .cats { list-style: none; padding: 0; margin: 0; }
   .cat { --card-pad: var(--s-4); gap: var(--s-3); }
-  .cat__pic { position: relative; margin: 0; border-radius: var(--r-md); overflow: hidden; flex: 1 1 auto; min-height: 150px; background: var(--bg); }
-  .cat__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .cat .brands { font-size: var(--t-small); color: var(--muted); }
-  .cat .btn { margin-top: auto; width: 100%; }
-
-  /* 03 installation: two lists, a photograph, the service row */
-  .scope { --card-pad: var(--s-5); gap: var(--s-4); }
-  .ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
+  .cat__pic { flex: 1 1 auto; min-height: 150px; }
+  .cat .btn { margin-top: auto; width: 100%; padding-inline: var(--s-3); font-size: var(--t-small); }
+  .ticks { list-style: none; padding: 0; margin: 0; display: grid; align-content: start; gap: var(--s-2); }
   .ticks li { position: relative; padding-left: var(--s-5); line-height: 1.45; }
   .ticks li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 8px; height: 8px; border-radius: 2px; background: var(--ice); }
   .ticks--extra li::before { background: none; border: 2px solid var(--action); }
-  .scope-grid { align-items: stretch; }
-  .scope-pic { height: auto; min-height: 320px; }
-  .svc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4) var(--gutter); align-items: stretch; margin-top: var(--s-7); }
-  .svc > .btn { grid-column: 1 / -1; justify-self: start; }
-  .svc > div { display: grid; gap: var(--s-1); }
-  .svc b { font-weight: 500; color: var(--heading); }
-  .svc span { font-size: var(--t-small); color: var(--muted); }
+  .cat .ticks { gap: var(--s-1); font-size: var(--t-small); }
+  .cat .ticks li { padding-left: var(--s-4); }
+  .cat .ticks li::before { top: .55em; width: 6px; height: 6px; }
 
-  /* 04 works: three jobs, then the company's standards beside one photograph */
-  .job { --card-pad: var(--s-4); gap: var(--s-3); }
-  .job__pic { position: relative; margin: 0; border-radius: var(--r-md); overflow: hidden; flex: 1 1 auto; min-height: 220px; }
-  .job__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .job__city { font-size: var(--t-small); font-weight: 500; color: var(--action); }
-  .job dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s-1) var(--s-3); margin: 0; font-size: var(--t-small); }
+  /* 03 installation: two lists and a photograph, then three service cards and one button */
+  .scope { --card-pad: var(--s-5); gap: var(--s-4); }
+  .scope-grid { align-items: stretch; }
+  .scope-pic { height: auto; min-height: 300px; }
+  .develop { margin: 0; }
+  .develop > img { border-radius: var(--r-md); }
+  .svc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--card-gap) var(--gutter); margin-top: var(--card-gap); }
+  .svc-card { position: relative; display: grid; gap: var(--s-1); align-content: start; text-align: left; padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--s-4) + 28px);
+              background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-soft); color: var(--ink);
+              font: inherit; cursor: pointer; transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease); }
+  .svc-card::before { content: ""; position: absolute; left: var(--s-4); top: calc(var(--s-4) + 3px); width: 18px; height: 18px; border-radius: 50%;
+                      border: 2px solid var(--line); background: #fff; box-sizing: border-box; transition: border-color 160ms var(--ease), border-width 160ms var(--ease); }
+  .svc-card:hover { border-color: var(--ice); }
+  .svc-card[aria-pressed="true"] { border-color: var(--action); box-shadow: 0 0 0 1px var(--action), var(--shadow-soft); }
+  .svc-card[aria-pressed="true"]::before { border: 6px solid var(--action); }
+  .svc-card b { display: block; font-weight: 500; color: var(--heading); line-height: 1.35; }
+  .svc-card span { display: block; font-size: var(--t-small); color: var(--muted); line-height: 1.4; }
+  .svc-card:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+  .svc-cta { margin-top: var(--s-4); }
+
+  /* 04 works: three jobs, each its own photograph and a five-line record */
+  .jobs { list-style: none; padding: 0; margin: 0; }
+  .job { --card-pad: var(--s-4); gap: var(--s-4); }
+  .job__pic { flex: 1 1 auto; min-height: 200px; }
+  .job dl { display: grid; gap: var(--s-2); margin: 0; font-size: var(--t-small); line-height: 1.4; }
+  .job dl > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: var(--s-3); }
   .job dt { color: var(--muted); }
   .job dd { margin: 0; color: var(--ink); }
-  .develop { margin: 0; height: 100%; }
-  .develop > img { display: block; width: 100%; height: 100%; max-height: 640px; object-fit: cover; border-radius: var(--r-lg); }
-  .std-col { display: flex; flex-direction: column; gap: var(--s-5); }
-  .std-col > h3 { font-weight: 500; }
-  .stds { list-style: none; padding: 0; margin: 0; display: grid; }
-  .stds li { display: grid; gap: var(--s-2); padding: var(--s-5) 0; border-top: 1px solid var(--line); }
-  .stds li:last-child { border-bottom: 1px solid var(--line); }
-  .stds h3 { font: 500 var(--t-card)/1.3 var(--font-text); }
+  .job dd.job__obj { font-weight: 500; color: var(--heading); }
 
-  /* 05 FAQ: a compact accordion (the first answer open), rows on hairlines */
-  .acc { display: grid; align-content: start; align-self: stretch; border-top: 1px solid var(--line); }
+  /* 05 standards: three cards with an icon each, no photograph */
+  .stds { list-style: none; padding: 0; margin: 0; }
+  .std { --card-pad: var(--s-5); gap: var(--s-3); }
+  .std__ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-md); background: var(--tint); }
+  .std__ico img { width: 24px; height: 24px; }
+  .std h3 { font: 500 var(--t-card)/1.3 var(--font-text); }
+
+  /* 06 FAQ: the heading beside a compact accordion (the first answer open) */
+  .faq-head { display: flex; flex-direction: column; gap: var(--s-4); }
+  .faq-head .link { font-weight: 500; }
+  .acc { display: grid; align-content: start; border-top: 1px solid var(--line); }
   .acc details { border-bottom: 1px solid var(--line); }
   .acc summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 56px; padding: var(--s-4) 0;
                  font-weight: 500; font-size: var(--t-lead); line-height: 1.35; color: var(--heading); cursor: pointer; list-style: none; }
@@ -126,16 +175,18 @@
                         transform: translateY(-3px) rotate(45deg); transition: transform 200ms var(--ease); }
   .acc details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
   .acc summary:hover { color: var(--action); }
-  .acc details > p { padding: 0 0 var(--s-5); max-width: 60ch; }
+  .acc details > p { padding: 0 0 var(--s-5); max-width: 62ch; }
   .acc summary:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 4px; }
 
-  /* 06 request: the words and the form that opens WhatsApp; a photograph beside them */
+  /* 07 request: the words and the phone beside the form that opens WhatsApp */
   .rq-text { display: flex; flex-direction: column; gap: var(--s-4); }
-  .rq-text > .form-card { margin-top: var(--s-2); }
-  .rq-call { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); font-size: var(--t-small); color: var(--muted); }
-  .rq-call .link { color: var(--heading); font-weight: 500; }
+  .rq-phone { display: grid; gap: var(--s-3); margin-top: var(--s-3); padding-top: var(--s-5); border-top: 1px solid var(--line); }
+  .rq-phone__num { font: 500 var(--t-h3)/1.2 var(--font-display); color: var(--heading); white-space: nowrap; }
+  .rq-phone__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); }
+  .rq-phone .t-small { color: var(--muted); }
+  .copy-btn .copy-ico { width: 18px; height: 18px; flex: none; }
   .form-card { padding: var(--s-5); border-radius: var(--r-lg); }
-  .form-card .form { grid-template-columns: 1fr; gap: var(--s-4); }
+  .form-card .form { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
   .seg { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--s-2); }
   .seg legend { padding: 0; margin-bottom: var(--s-2); font-size: var(--t-small); font-weight: 500; color: var(--ink); }
   .seg__opts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
@@ -146,40 +197,61 @@
   .seg__opt:hover span { border-color: var(--ice); }
   .seg__opt input:checked + span { background: var(--heading); border-color: var(--heading); color: #fff; }
   .seg__opt input:focus-visible + span { outline: 2px solid var(--action); outline-offset: 2px; }
-  .form .btn-row .btn { width: 100%; }
+  .form .btn-row .btn { width: 100%; white-space: normal; height: auto; min-height: 48px; text-align: center; line-height: 1.25; }
 
-  /* footer: the closing call and the columns */
+  /* footer: the mark, the sections, the contacts with WhatsApp */
   .footer .nav__logo img { height: 48px; }
   .contact-list { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
   .contact-list a { font-weight: 500; }
+  .footer .contact-list .btn { margin-top: var(--s-2); }
 
   /* a narrower desktop and the tablets */
   @media (max-width: 1279px) {
     .nav__phone { display: none; }
-    .cat .btn { padding-inline: var(--s-3); font-size: var(--t-small); }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) and (max-height: 860px) { main > section.section#equipment { --h: 2; } }
+  /* 640-1279: the categories two by two, the section as tall as they are */
+  @media (min-width: 640px) and (max-width: 1279px) {
+    .cats > .cat { grid-column: span 6; }
+    main > section#equipment { --h: 1; }
+    main > .section > .wrap > .cats.fill { flex: none; }
+    .cat__pic { flex: none; aspect-ratio: 16 / 9; min-height: 0; }
+    .cat .ticks { margin-bottom: var(--s-2); }
   }
   @media (min-width: 640px) and (max-width: 1023px) {
-    .cats > .cat { grid-column: span 6; }
-    #equipment { --h: 2; }
-    .job { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto 1fr; column-gap: var(--s-5); align-items: start; }
-    .job__pic { grid-row: 1 / -1; height: 100%; min-height: 110px; }
-    #works .develop, #works .std-col { grid-column: span 6; }
-    .stds li { padding: var(--s-4) 0; }
-    .scope-grid.fill { flex: none; }
+    main > .section > .wrap > .scope-grid.fill { flex: none; }
     .scope-grid > .scope { grid-column: span 6; }
     .scope-grid > .scope-pic { grid-column: 1 / -1; width: 100%; min-height: 0; aspect-ratio: 16 / 7; }
+    .job { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--s-5); align-items: stretch; }
+    .job__pic { height: 100%; min-height: 160px; }
+    .stds > .std { grid-column: span 4; }
   }
-  /* a short desktop screen (1024x768, a laptop under 860 tall) */
+  /* a short desktop screen (1024x768, a laptop under 860 tall): the categories grow with what they hold */
+  @media (min-width: 1280px) and (max-height: 860px) {
+    main > section#equipment { height: auto; min-height: 100vh; min-height: 100svh; }
+    main > section#equipment > .wrap { height: auto; }
+    main > .section > .wrap > .cats.fill { flex: none; }
+    .cats { grid-template-rows: auto repeat(4, auto); }
+    .cat__pic { aspect-ratio: 16 / 10; min-height: 0; }
+  }
   @media (min-width: 1024px) and (max-height: 860px) {
-    #equipment, #install { --h: 2; }
-    .job__pic { min-height: 110px; }
-    .stds li { padding: var(--s-4) 0; }
-    #request .t-lead { display: none; }
-    #request .form-card { padding: var(--s-4); }
+    .hero--split h1 { font-size: calc(var(--ly-h1) * .5); }
+    .hero__text > .area, .hero__text > .btn-row { margin-top: var(--s-4); }
+    .hero__text > .hero__note { margin-top: var(--s-2); }
+    main > section.hero > .wrap { row-gap: var(--s-5); }
+    #install { --h: 2; }
+    .job__pic { min-height: 140px; }
   }
   @media (max-width: 1023px) {
     .hero__trust { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .eq-sub > *, .head-split > * { grid-column: 1 / -1; }
     .scope-grid > * { grid-column: 1 / -1; }
+    .faq-grid > * { grid-column: 1 / -1; }
+    .rq-grid > * { grid-column: 1 / -1; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .faq-grid, .rq-grid { row-gap: var(--s-6); }
+    .stds > .std { --card-pad: var(--s-4); }
   }
   /* the phone action bar from 640 to 767 as well (the kit draws it under 640) */
   @media (min-width: 640px) and (max-width: 767px) {
@@ -191,6 +263,7 @@
     .actionbar[data-bar="hidden"] { transform: translateY(100%); visibility: hidden; transition: transform 240ms var(--ease), visibility 0s 240ms; }
     :root:has(> body > nav.actionbar:is([data-bar="shown"], [data-bar="hidden"])) main > .hero { --bar: 0px; }
     :root:has(> body > nav.actionbar) .nav:not(.is-open) .nav__actions { display: none; }
+    .stds > .std { grid-column: 1 / -1; }
   }
   @media (min-width: 640px) and (max-width: 767px) and (scripting: enabled) {
     .actionbar:not([data-bar="shown"], [data-bar="always"]) { transform: translateY(100%); visibility: hidden; }
@@ -199,63 +272,63 @@
   @media (max-width: 639px) {
     /* a phone: every section grows with what it holds, nothing runs into the next one */
     main > .section .grid.fill { flex: none; }
-    #works.g2 > .wrap { display: flex; flex-direction: column; gap: var(--s-7); }
-    #equipment, #works { --hm: 1; }
-    #install { --hm: 2; }
+    #equipment, #install { --hm: 2; }
+    main > .section.section--compact:not(.hero) { padding: var(--s-8) 0 calc(var(--s-8) + var(--bar)); }
     .nav__logo img { height: 32px; }
     .hero--split h1 { font-size: calc(var(--ly-h1) * .7); }
-    main > .hero > .wrap { row-gap: var(--s-5); }
-    .hero__text > * + * { margin-top: var(--s-4); }
-    .hero__text > .area, .hero__text > .btn-row { margin-top: var(--s-4); }
-    .hero__text > .btn-row { flex-wrap: nowrap; gap: var(--s-2); }
+    main > .hero > .wrap { row-gap: var(--s-4); }
+    .hero__text > * + * { margin-top: var(--s-3); }
+    .hero__text > .area, .hero__text > .btn-row { margin-top: var(--s-3); }
+    .hero__text > .btn-row { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: var(--s-2); }
     .hero__text > .btn-row .btn { white-space: normal; text-align: center; padding-inline: var(--s-3); line-height: 1.25; min-height: 48px; height: auto; }
     .hero__text > .btn-row .btn--primary { flex: 1 1 auto; }
     .hero__text > .btn-row .btn--secondary { flex: none; }
-    .hero--split .hero__media { min-height: 150px; margin-top: var(--s-4); }
-    .hero-plate { left: var(--s-3); bottom: var(--s-3); padding: var(--s-2) var(--s-3); }
+    .hero__text > .hero__note { margin-top: var(--s-2); font-size: 13px; }
+    .hero--split .hero__media { min-height: 140px; max-height: calc((100vw - 2 * var(--gut)) * .75); margin-top: var(--s-3); }
+    .hero-plate { left: var(--s-3); bottom: var(--s-3); padding: var(--s-2) var(--s-3); font-size: 13px; }
     .hero__trust { padding-top: var(--s-3); gap: var(--s-2) var(--s-4); }
     .hero__trust li { font-size: var(--t-small); gap: var(--s-2); }
     .area__pills { gap: var(--s-4); }
+    .brand-row { gap: var(--s-2); }
+    .brand-row ul { gap: var(--s-1); }
+    .brand-row li { height: 28px; font-size: 13px; }
     .cats { row-gap: var(--s-3); }
     .cats > .cat { grid-column: 1 / -1; }
-    .cat { display: grid; grid-template-columns: 140px minmax(0, 1fr); grid-template-rows: auto 1fr auto auto;
-           grid-template-areas: "pic title" "pic brands" "text text" "btn btn"; column-gap: var(--s-4); row-gap: var(--s-2); align-items: start; }
+    .cat { display: grid; grid-template-columns: 120px minmax(0, 1fr); grid-template-areas: "pic title" "pic text" "ticks ticks" "btn btn";
+           grid-template-rows: auto 1fr auto auto; column-gap: var(--s-4); row-gap: var(--s-2); align-items: start; --card-pad: var(--s-3); }
     .cat__pic { grid-area: pic; flex: none; aspect-ratio: 1; min-height: 0; }
     .cat > h3 { grid-area: title; }
-    .cat > .brands { grid-area: brands; font-size: 13px; line-height: 1.4; }
-    .cat { --card-pad: var(--s-3); }
-    .cat > p:not(.brands) { grid-area: text; }
-    #equipment .section-head > p { display: none; }
-    .cat > .btn { grid-area: btn; }
-    .cat .btn { margin-top: var(--s-1); }
+    .cat > p { grid-area: text; font-size: var(--t-small); }
+    .cat > .ticks { grid-area: ticks; }
+    .cat > .btn { grid-area: btn; margin-top: var(--s-1); }
     .scope { --card-pad: var(--s-4); }
-    .scope-pic { min-height: 0; aspect-ratio: 4 / 3; }
+    .scope-pic { min-height: 0; aspect-ratio: 16 / 10; }
     .svc { grid-template-columns: 1fr; }
-    .svc > .btn { width: 100%; white-space: normal; height: auto; min-height: 48px; text-align: center; }
+    .svc-cta { width: 100%; white-space: normal; height: auto; min-height: 48px; text-align: center; }
     .jobs { row-gap: var(--s-3); }
-    .job { --card-pad: var(--s-3); display: grid; grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--s-4); row-gap: var(--s-1); align-items: start; }
-    .job__pic { grid-row: 1 / -1; flex: none; height: 100%; min-height: 96px; }
-    .job > h3 { font-size: var(--t-body); }
-    .job dl { display: block; }
-    .job dt { display: inline; }
+    .job { --card-pad: var(--s-3); gap: var(--s-3); }
+    .job__pic { flex: none; aspect-ratio: 16 / 9; min-height: 0; }
+    .job dl { gap: var(--s-1); }
+    .job dl > div { display: block; }
+    .job dt, .job dd { display: inline; }
     .job dt::after { content: ": "; }
-    .job dd { display: inline; }
-    .job dd::after { content: "\A"; white-space: pre; }
-    .std-col { gap: var(--s-3); }
-    .stds li { padding: var(--s-3) 0; }
-    .develop > img { aspect-ratio: 2 / 1; height: auto; }
-    #faq .frame--fill, .rq-photo { flex: none; height: auto; aspect-ratio: 4 / 3; }
+    .stds { row-gap: var(--s-3); }
+    .stds > .std { grid-column: 1 / -1; display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--s-4); row-gap: var(--s-1); align-items: start; --card-pad: var(--s-4); }
+    .std__ico { grid-row: 1 / span 2; }
+    .faq-grid, .rq-grid { row-gap: var(--s-5); }
     .acc summary { font-size: var(--t-body); }
     .form-card { padding: var(--s-4); }
+    .rq-phone__row .btn { flex: 1 1 auto; }
   }
 </style>
 </head>
 <body>
 <!-- type: service (продажа, монтаж и сервис кондиционеров в Алматы и Астане)
      brief's own design: palette from the client (ice #F3F6FA, white cards, navy #15345B headings, graphite #27364A text,
-     blue #1455B8 actions, ice-blue #0EA5E9 accent) through start.mjs brand; hero split with the area picker and a trust bar;
-     plain-link header; footer columns; buttons solid; mark: the client's logo; type onest
-     moment: picture-develops (#works, the standards beside a consultation photograph) -->
+     blue #1455B8 actions, ice-blue #0EA5E9 accent) through start.mjs brand; grounds alternate #F3F6FA / #FFFFFF,
+     the standards on #EAF1F8; hero split with the area picker and a trust bar; plain-link header; footer columns;
+     buttons solid; mark: the client's logo; type onest; nine client photographs, each used once
+     moment: picture-develops (#install, the installation photograph) -->
 
 <header class="nav">
   <div class="wrap nav__bar">
@@ -301,9 +374,10 @@
             <a class="btn btn--primary" id="heroWa" data-wa href="#request"><img class="wa-ico" src="assets/icons/whatsapp.svg" alt="" width="20" height="20"><span id="heroWaText">Рассчитать на 25 м² в WhatsApp</span></a>
             <a class="btn btn--secondary" data-tel href="#request">Позвонить</a>
           </div>
+          <p class="hero__note">Подберём 2–3 подходящие модели и согласуем точную смету в WhatsApp до начала работ</p>
         </div>
         <div class="hero__media span-6 start-7">
-          <img srcset="assets/hero-400.webp 400w, assets/hero.webp 882w" sizes="(max-width: 639px) 400px, (max-width: 1023px) 100vw, 44vw" src="assets/hero.webp" alt="Белый настенный кондиционер над диваном в светлой современной гостиной" width="882" height="1102" style="--ly-pos: 50% 30%" fetchpriority="high" data-source="client" data-subject="установленный кондиционер в интерьере">
+          <img src="assets/hero.jpeg" alt="Белый настенный кондиционер, установленный в светлой современной квартире" width="1600" height="1200" style="--ly-pos: 62% 40%; --ly-pos-phone: 60% 20%" fetchpriority="high" data-source="client" data-subject="установленный внутренний блок">
           <p class="ly-float hero-plate">Бесплатный выезд на замер • Работаем в Алматы и Астане</p>
         </div>
       </div>
@@ -316,47 +390,53 @@
     </div>
   </section>
 
-  <!-- 02 EQUIPMENT: four categories, no prices; each button sends its category to WhatsApp -->
+  <!-- 02 EQUIPMENT: the brands once, four categories without prices or models; each button sends its category -->
   <section class="section" id="equipment" aria-labelledby="eq-h">
     <div class="wrap">
-      <div class="section-head section-head--row">
+      <div class="section-head eq-head">
         <h2 id="eq-h">Подбираем технику под ваш бюджет и задачи</h2>
-        <p>Цену считаем индивидуально: предложим 2–3 модели под вашу площадь.</p>
+        <div class="eq-sub">
+          <p>Цену считаем индивидуально под вашу площадь.</p>
+          <div class="brand-row">
+            <p class="t-label" id="brands-l">Работаем с брендами</p>
+            <ul aria-labelledby="brands-l"><li>Gree</li><li>Midea</li><li>Samsung</li><li>LG</li><li>Haier</li><li>Daikin</li></ul>
+          </div>
+        </div>
       </div>
       <ul class="grid cats fill">
         <li class="card cat span-3">
-          <figure class="cat__pic"><img srcset="assets/pr2-unit-480.webp 480w, assets/pr2-unit-720.webp 720w, assets/pr2-unit.webp 1120w" sizes="(max-width: 639px) 300px, (max-width: 1023px) 50vw, 25vw" src="assets/pr2-unit.webp" alt="Консультант AIRFLOW помогает клиенту выбрать сплит-систему среди коробок с техникой" width="1120" height="840" loading="lazy" data-source="client" data-subject="сплит-системы на складе"></figure>
+          <figure class="pic cat__pic" style="--fp: 58% 30%"><img src="assets/cat-onoff.jpeg" alt="Мастер AIRFLOW рядом с установленным настенным кондиционером" width="960" height="720" loading="lazy" data-source="client" data-subject="категория On/Off"></figure>
           <h3>Надёжные On/Off</h3>
           <p>Проверенные классические модели для квартиры и дачи.</p>
-          <p class="brands">Samsung, Midea, Gree, LG, Daikin, Haier, Hisense</p>
-          <a class="btn btn--secondary" data-wa="Хочу подобрать кондиционер: категория «Надёжные On/Off»." href="#request">Подобрать в WhatsApp</a>
+          <ul class="ticks"><li>Мощность под площадь комнаты</li><li>Простое обслуживание и ремонт</li></ul>
+          <a class="btn btn--secondary" data-wa="Хочу получить подбор кондиционера: категория «Надёжные On/Off»." href="#request">Получить подбор в WhatsApp</a>
         </li>
         <li class="card cat span-3">
-          <figure class="cat__pic"><img srcset="assets/sv-install-480.webp 480w, assets/sv-install-720.webp 720w, assets/sv-install.webp 1600w" sizes="(max-width: 639px) 300px, (max-width: 1023px) 50vw, 25vw" src="assets/sv-install.webp" alt="Мастер AIRFLOW подключает внутренний блок инверторного кондиционера" width="1600" height="893" style="object-position: 40% 40%" loading="lazy" data-source="client" data-subject="инверторный блок"></figure>
+          <figure class="pic cat__pic" style="--fp: 45% 30%"><img src="assets/cat-inverter.jpeg" alt="Мастер AIRFLOW проверяет температуру воздуха из инверторного кондиционера" width="960" height="720" loading="lazy" data-source="client" data-subject="категория инверторных"></figure>
           <h3>Тихие Инверторные</h3>
-          <p>Плавная регулировка температуры, экономия электричества до 30% и ночной режим.</p>
-          <p class="brands">Samsung, Midea, Gree, LG, Daikin, Haier, Hisense</p>
-          <a class="btn btn--secondary" data-wa="Хочу подобрать кондиционер: категория «Тихие Инверторные»." href="#request">Подобрать в WhatsApp</a>
+          <p>Плавная регулировка температуры и экономия электричества до 30%.</p>
+          <ul class="ticks"><li>Тихая работа и ночной режим</li><li>Обогрев в межсезонье</li></ul>
+          <a class="btn btn--secondary" data-wa="Хочу получить подбор кондиционера: категория «Тихие Инверторные»." href="#request">Получить подбор в WhatsApp</a>
         </li>
         <li class="card cat span-3">
-          <figure class="cat__pic"><img srcset="assets/sv-service-480.webp 480w, assets/sv-service-720.webp 720w, assets/sv-service.webp 1600w" sizes="(max-width: 639px) 300px, (max-width: 1023px) 50vw, 25vw" src="assets/sv-service.webp" alt="Мастер настраивает кондиционер в просторной гостиной" width="1600" height="893" style="object-position: 70% 40%" loading="lazy" data-source="client" data-subject="просторная гостиная"></figure>
+          <figure class="pic cat__pic" style="--fp: 60% 30%"><img src="assets/cat-large.jpeg" alt="Мастер AIRFLOW на стремянке у кондиционера в просторной гостиной" width="960" height="720" loading="lazy" data-source="client" data-subject="категория для больших площадей"></figure>
           <h3>Для больших площадей (50+ м²)</h3>
           <p>Мощные сплит-системы для просторных гостиных, студий и офисов.</p>
-          <p class="brands">Samsung, Midea, Gree, LG, Daikin, Haier, Hisense</p>
-          <a class="btn btn--secondary" data-wa="Хочу подобрать кондиционер: категория «Для больших площадей (50+ м²)»." href="#request">Подобрать в WhatsApp</a>
+          <ul class="ticks"><li>Мощность под площадь от 50&nbsp;м²</li><li>Ровная температура по всей комнате</li></ul>
+          <a class="btn btn--secondary" data-wa="Хочу получить подбор кондиционера: категория «Для больших площадей (50+ м²)»." href="#request">Получить подбор в WhatsApp</a>
         </li>
         <li class="card cat span-3">
-          <figure class="cat__pic"><img srcset="assets/pr2-project-480.webp 480w, assets/pr2-project-720.webp 720w, assets/pr2-project.webp 1120w" sizes="(max-width: 639px) 300px, (max-width: 1023px) 50vw, 25vw" src="assets/pr2-project.webp" alt="Инженеры AIRFLOW проектируют мульти-сплит систему по чертежам" width="1120" height="840" loading="lazy" data-source="client" data-subject="проект коммерческой системы"></figure>
+          <figure class="pic cat__pic" style="--fp: 52% 35%"><img src="assets/cat-commercial.jpeg" alt="Мастер AIRFLOW настраивает систему с несколькими внутренними блоками" width="960" height="720" loading="lazy" data-source="client" data-subject="категория мульти-сплит"></figure>
           <h3>Мульти-сплит и коммерция</h3>
           <p>Один наружный блок на 2–5 комнат, кассетные и канальные системы для бизнеса.</p>
-          <p class="brands">Samsung, Midea, Gree, LG, Daikin, Haier, Hisense</p>
-          <a class="btn btn--secondary" data-wa="Хочу подобрать кондиционер: категория «Мульти-сплит и коммерция»." href="#request">Подобрать в WhatsApp</a>
+          <ul class="ticks"><li>Тихая работа в каждой комнате</li><li>Мощность под весь объект</li></ul>
+          <a class="btn btn--secondary" data-wa="Хочу получить подбор кондиционера: категория «Мульти-сплит и коммерция»." href="#request">Получить подбор в WhatsApp</a>
         </li>
       </ul>
     </div>
   </section>
 
-  <!-- 03 INSTALL: what the standard job holds, what is agreed before the start, the service strip -->
+  <!-- 03 INSTALL: what the standard job holds, what is agreed before the start; three service cards and one button -->
   <section class="section" id="install" aria-labelledby="in-h">
     <div class="wrap">
       <div class="section-head section-head--row">
@@ -386,92 +466,116 @@
             <li>Услуги автовышки или альпиниста</li>
           </ul>
         </div>
-        <figure class="frame frame--photo span-4 scope-pic">
-          <img class="frame__img" srcset="assets/pr2-stage-480.webp 480w, assets/pr2-stage-720.webp 720w, assets/pr2-stage.webp 1120w" sizes="(max-width: 639px) 400px, (max-width: 1023px) 100vw, 600px" src="assets/pr2-stage.webp" alt="Монтажники AIRFLOW прокладывают трассу кондиционера в штробе во время ремонта" width="1120" height="840" loading="lazy" data-source="client" data-subject="прокладка трассы"></figure>
+        <figure class="pic develop span-4 scope-pic" data-moment="picture-develops" style="--fp: 55% 40%"><img src="assets/service-install.jpeg" alt="Мастер AIRFLOW вакуумирует систему после монтажа, пол укрыт, рядом строительный пылесос" width="1280" height="960" loading="lazy" data-source="client" data-subject="монтаж и пусконаладка"></figure>
       </div>
-      <div class="svc">
-        <div><b>Чистка и антибактериальная обработка</b><span>Внутренний блок, теплообменник и дренаж</span></div>
-        <div><b>Диагностика и ремонт</b><span>Стоимость называем до начала ремонта</span></div>
-        <div><b>Заправка фреоном</b><span>Поиск утечки, заправка по давлению и весу</span></div>
-        <a class="btn btn--primary" data-wa="Хочу заказать сервис кондиционера: чистку, диагностику или заправку фреоном." href="#request"><img class="wa-ico" src="assets/icons/whatsapp.svg" alt="" width="20" height="20" loading="lazy">Заказать сервис в WhatsApp</a>
+      <div class="svc" role="group" aria-label="Выберите услугу">
+        <button class="svc-card" type="button" aria-pressed="true" data-svc="Чистка и антибактериальная обработка" data-cta="Заказать чистку в WhatsApp"><b>Чистка и антибактериальная обработка</b><span>Внутренний блок, теплообменник и дренаж</span></button>
+        <button class="svc-card" type="button" aria-pressed="false" data-svc="Диагностика и ремонт" data-cta="Заказать диагностику в WhatsApp"><b>Диагностика и ремонт</b><span>Стоимость называем до начала ремонта</span></button>
+        <button class="svc-card" type="button" aria-pressed="false" data-svc="Заправка фреоном" data-cta="Заказать заправку фреоном в WhatsApp"><b>Заправка фреоном</b><span>Поиск утечки, заправка по давлению и весу</span></button>
       </div>
+      <div><a class="btn btn--primary svc-cta" id="svcWa" data-wa="Хочу заказать услугу «Чистка и антибактериальная обработка». Подскажите ближайшее время и стоимость." href="#request"><img class="wa-ico" src="assets/icons/whatsapp.svg" alt="" width="20" height="20" loading="lazy"><span id="svcWaText">Заказать чистку в WhatsApp</span></a></div>
     </div>
   </section>
 
-  <!-- 04 WORKS: three jobs (each its own photograph), then the standards beside a consultation (picture-develops) -->
-  <section class="section g2" id="works" aria-labelledby="wk-h">
+  <!-- 04 WORKS: three jobs, each its own photograph; the client confirms each job (data-assumed) -->
+  <section class="section" id="works" aria-labelledby="wk-h">
     <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="wk-h">Наши объекты и стандарты работы</h2>
-          <p>Монтаж и сервис в квартирах, домах и офисах Алматы и Астаны.</p>
-        </div>
-        <ul class="grid jobs" style="list-style: none; padding: 0; margin: 0">
-          <li class="card job span-4" data-assumed="пример объекта: уточнить у клиента">
-            <figure class="job__pic"><img srcset="assets/pr2-install-480.webp 480w, assets/pr2-install-720.webp 720w, assets/pr2-install.webp 1120w" sizes="(max-width: 639px) 342px, (max-width: 1023px) 400px, 640px" src="assets/pr2-install.webp" alt="Два монтажника AIRFLOW в форме устанавливают настенный кондиционер в квартире" width="1120" height="840" loading="lazy" data-source="client" data-subject="монтаж в квартире"></figure>
-            <p class="job__city">Алматы</p>
-            <h3>Квартира, гостиная</h3>
-            <dl><dt>Серия</dt><dd>Инверторная настенная сплит-система</dd><dt>Срок</dt><dd>Один выезд, монтаж за 3–4 часа</dd></dl>
-          </li>
-          <li class="card job span-4" data-assumed="пример объекта: уточнить у клиента">
-            <figure class="job__pic"><img srcset="assets/sv-freon-480.webp 480w, assets/sv-freon-720.webp 720w, assets/sv-freon.webp 1600w" sizes="(max-width: 639px) 342px, (max-width: 1023px) 400px, 640px" src="assets/sv-freon.webp" alt="Мастер AIRFLOW подключает наружный блок кондиционера на балконе" width="1600" height="893" style="object-position: 40% 50%" loading="lazy" data-source="client" data-subject="наружный блок"></figure>
-            <p class="job__city">Астана</p>
-            <h3>Наружный блок на балконе</h3>
-            <dl><dt>Серия</dt><dd>Инверторная, с ночным режимом</dd><dt>Срок</dt><dd>Один день с пусконаладкой</dd></dl>
-          </li>
-          <li class="card job span-4" data-assumed="пример объекта: уточнить у клиента">
-            <figure class="job__pic"><img srcset="assets/sv-clean-480.webp 480w, assets/sv-clean-720.webp 720w, assets/sv-clean.webp 1600w" sizes="(max-width: 639px) 342px, (max-width: 1023px) 400px, 640px" src="assets/sv-clean.webp" alt="Мастер AIRFLOW чистит теплообменник внутреннего блока" width="1600" height="893" style="object-position: 55% 40%" loading="lazy" data-source="client" data-subject="чистка внутреннего блока"></figure>
-            <p class="job__city">Алматы</p>
-            <h3>Офис, сервис перед сезоном</h3>
-            <dl><dt>Серия</dt><dd>Чистка и антибактериальная обработка</dd><dt>Срок</dt><dd>Один визит</dd></dl>
-          </li>
-        </ul>
+      <div class="section-head head-split">
+        <h2 id="wk-h">Наши объекты</h2>
+        <p>Монтаж и сервис в квартирах, домах и офисах Алматы и Астаны.</p>
       </div>
-      <div class="grid grid--top fill">
-        
-        <div class="span-6 std-col">
-          <h3 class="t-h3">Стандарты AIRFLOW</h3>
-          <ul class="stds">
-            <li><h3>Работа по договору и чеку</h3><p>Смету, состав работ и сроки фиксируем в договоре, оплату подтверждаем чеком.</p></li>
-            <li><h3>Официальная гарантия производителя</h3><p>Техника с гарантийным талоном и полным комплектом документов на покупку.</p></li>
-            <li><h3>Гарантия на монтажные работы</h3><p>Отвечаем за свой монтаж: срок гарантии указываем в договоре.</p></li>
-          </ul>
-        </div>
-        <figure class="develop span-6 start-7" data-moment="picture-develops"><img srcset="assets/pr2-select-480.webp 480w, assets/pr2-select-720.webp 720w, assets/pr2-select-1000.webp 1000w, assets/pr2-select.webp 1120w" sizes="(max-width: 639px) 480px, (max-width: 1023px) 100vw, 50vw" src="assets/pr2-select.webp" alt="Специалист AIRFLOW показывает клиентке место для внутреннего блока" width="1120" height="840" loading="lazy" data-source="client" data-subject="консультация на объекте"></figure>
-      </div>
+      <ul class="grid jobs fill">
+        <li class="card job span-4" data-assumed="пример объекта: уточнить у клиента">
+          <figure class="pic job__pic" style="--fp: 55% 32%"><img src="assets/case-almaty-flat.jpeg" alt="Мастер AIRFLOW у только что установленного кондиционера в гостиной квартиры" width="1080" height="810" loading="lazy" data-source="client" data-subject="кейс: квартира в Алматы"></figure>
+          <dl>
+            <div><dt>Город</dt><dd>Алматы</dd></div>
+            <div><dt>Объект</dt><dd class="job__obj">Квартира, гостиная</dd></div>
+            <div><dt>Оборудование</dt><dd>Инверторная настенная сплит-система</dd></div>
+            <div><dt>Выполненные работы</dt><dd>Монтаж под ключ: трасса, вакуумирование, пусконаладка</dd></div>
+            <div><dt>Срок</dt><dd>Один выезд, 3–4 часа</dd></div>
+          </dl>
+        </li>
+        <li class="card job span-4" data-assumed="пример объекта: уточнить у клиента">
+          <figure class="pic job__pic" style="--fp: 42% 30%"><img src="assets/case-astana-balcony.jpeg" alt="Мастер AIRFLOW подключает наружный блок кондиционера на застеклённом балконе" width="1080" height="810" loading="lazy" data-source="client" data-subject="кейс: балкон в Астане"></figure>
+          <dl>
+            <div><dt>Город</dt><dd>Астана</dd></div>
+            <div><dt>Объект</dt><dd class="job__obj">Наружный блок на балконе</dd></div>
+            <div><dt>Оборудование</dt><dd>Инверторная сплит-система с ночным режимом</dd></div>
+            <div><dt>Выполненные работы</dt><dd>Кронштейны, подключение трассы, пусконаладка</dd></div>
+            <div><dt>Срок</dt><dd>Один день</dd></div>
+          </dl>
+        </li>
+        <li class="card job span-4" data-assumed="пример объекта: уточнить у клиента">
+          <figure class="pic job__pic" style="--fp: 58% 28%"><img src="assets/case-almaty-clean.jpeg" alt="Мастер AIRFLOW чистит внутренний блок кондиционера под защитным чехлом" width="1080" height="810" loading="lazy" data-source="client" data-subject="кейс: чистка в Алматы"></figure>
+          <dl>
+            <div><dt>Город</dt><dd>Алматы</dd></div>
+            <div><dt>Объект</dt><dd class="job__obj">Квартира, сервис перед сезоном</dd></div>
+            <div><dt>Оборудование</dt><dd>Настенная сплит-система</dd></div>
+            <div><dt>Выполненные работы</dt><dd>Чистка и антибактериальная обработка, промывка дренажа</dd></div>
+            <div><dt>Срок</dt><dd>Один визит</dd></div>
+          </dl>
+        </li>
+      </ul>
     </div>
   </section>
 
-  <!-- 05 FAQ: four questions, a compact accordion beside one photograph -->
-  <section class="section" id="faq" aria-labelledby="faq-h">
+  <!-- 05 STANDARDS: three cards with icons, no photograph -->
+  <section class="section section--compact" id="standards" aria-labelledby="st-h">
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="faq-h">Частые вопросы</h2>
+      <div class="section-head head-split">
+        <h2 id="st-h">Стандарты AIRFLOW</h2>
+        <p>Условия работы и гарантии фиксируем на бумаге до начала монтажа.</p>
       </div>
-      <div class="grid grid--top fill">
-        <div class="acc span-6">
+      <ul class="grid stds">
+        <li class="card std span-4"><span class="std__ico"><img src="assets/icons/file-text.svg" alt="" width="24" height="24" loading="lazy"></span>
+          <h3>Работа по договору и чеку</h3><p>Смету, состав работ и сроки фиксируем в договоре, оплату подтверждаем чеком.</p></li>
+        <li class="card std span-4"><span class="std__ico"><img src="assets/icons/wrench.svg" alt="" width="24" height="24" loading="lazy"></span>
+          <h3>Гарантия на монтажные работы</h3><p>Гарантия на монтажные работы фиксируется в договоре до начала работ.</p></li>
+        <li class="card std span-4"><span class="std__ico"><img src="assets/icons/badge-check.svg" alt="" width="24" height="24" loading="lazy"></span>
+          <h3>Официальная гарантия производителя</h3><p>На технику действует официальная гарантия производителя по талону.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 06 FAQ: the heading beside a compact accordion, no photograph -->
+  <section class="section section--compact" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid grid--top faq-grid">
+        <div class="span-4 faq-head">
+          <h2 id="faq-h">Частые вопросы</h2>
+          <p>Не нашли ответ? <a class="link" data-wa="У меня вопрос по кондиционеру." href="#request">Спросите в WhatsApp</a></p>
+        </div>
+        <div class="acc span-6 start-7">
           <details open><summary>Что входит в стандартный монтаж и когда бывают доплаты?</summary>
             <p>Установка двух блоков, трасса до 3 метров, одно отверстие, кронштейны, вакуумирование, пусконаладка и уборка. Доплата нужна только за работы сверх этого: длинная трасса, штробление, автовышка. Их согласуем до старта.</p></details>
           <details><summary>Как быстро вы приедете на замер и установку в Алматы и Астане?</summary>
             <p>Время замера согласуем при звонке или в WhatsApp, выезд бесплатный. Монтаж одной сплит-системы занимает 3–4 часа, дату ставим под ваш график.</p></details>
           <details><summary>Какая гарантия на кондиционер и на работу монтажников?</summary>
-            <p>На технику действует официальная гарантия производителя по гарантийному талону. На монтажные работы даём свою гарантию, её срок указан в договоре.</p></details>
+            <p>Гарантия на монтажные работы фиксируется в договоре до начала работ. На технику действует официальная гарантия производителя по талону.</p></details>
           <details><summary>Можно ли оплатить через Kaspi или оформить рассрочку?</summary>
             <p>Да, принимаем оплату через Kaspi и Halyk и оформляем рассрочку. Условия подскажем вместе с расчётом сметы.</p></details>
         </div>
-        <figure class="frame frame--photo frame--fill span-6 start-7">
-          <img class="frame__img" srcset="assets/sv-repair-480.webp 480w, assets/sv-repair-720.webp 720w, assets/sv-repair-1000.webp 1000w, assets/sv-repair.webp 1600w" sizes="(max-width: 639px) 400px, (max-width: 1023px) 100vw, 1000px" src="assets/sv-repair.webp" alt="Мастер AIRFLOW проверяет плату управления внутреннего блока" width="1600" height="893" style="object-position: 65% 40%" loading="lazy" data-source="client" data-subject="диагностика"></figure>
       </div>
     </div>
   </section>
 
-  <!-- 06 REQUEST: no server; the checked fields open WhatsApp with a ready message; a photograph beside it -->
-  <section class="section" id="request" aria-labelledby="rq-h">
+  <!-- 07 REQUEST: no server; the checked fields open WhatsApp with a ready message; the phone with a copy button beside it -->
+  <section class="section section--compact" id="request" aria-labelledby="rq-h">
     <div class="wrap">
-      <div class="grid grid--top fill">
-        <div class="span-6 rq-text">
+      <div class="grid grid--top rq-grid">
+        <div class="span-5 rq-text">
           <h2 id="rq-h">Рассчитаем стоимость в WhatsApp</h2>
           <p class="t-lead">Выберите город и задачу, оставьте телефон: откроется WhatsApp с готовым сообщением.</p>
+          <div class="rq-phone">
+            <p class="t-small">Удобнее позвонить или написать с компьютера?</p>
+            <div class="rq-phone__row">
+              <a class="rq-phone__num link" data-tel href="#request"><span data-phone>по телефону</span></a>
+              <button class="btn btn--secondary copy-btn" type="button" data-copy-phone aria-describedby="copy-status"><img class="copy-ico" src="assets/icons/copy.svg" alt="" width="18" height="18" loading="lazy"><span>Скопировать номер</span></button>
+            </div>
+            <p class="t-small"><span data-hours>Пн–Сб</span><span class="copy-status" id="copy-status" role="status"></span></p>
+          </div>
+        </div>
+        <div class="span-6 start-7">
           <div class="form-card">
             <form class="form" id="leadForm" novalidate data-fix="Проверьте поля: {n}.">
               <fieldset class="seg field">
@@ -492,50 +596,36 @@
               <div class="field"><label for="f-phone">Телефон</label>
                 <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (7__) ___-__-__" required pattern="\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}" aria-describedby="f-phone-err">
                 <p class="field__error" id="f-phone-err" hidden>Введите номер полностью: +7 (7xx) xxx-xx-xx</p></div>
-              <div class="btn-row"><button class="btn btn--primary" type="submit"><img class="wa-ico" src="assets/icons/whatsapp.svg" alt="" width="20" height="20" loading="lazy">Отправить в WhatsApp</button></div>
+              <div class="btn-row"><button class="btn btn--primary" type="submit"><img class="wa-ico" src="assets/icons/whatsapp.svg" alt="" width="20" height="20" loading="lazy">Открыть WhatsApp с заявкой</button></div>
               <p class="form__status" role="status" data-form-status></p>
             </form>
-            <p class="rq-call">Или позвоните: <a class="link" data-tel href="#request"><span data-phone>по телефону</span></a> · <span data-hours>Пн–Сб</span></p>
           </div>
         </div>
-        <figure class="frame frame--photo frame--fill span-6 start-7 rq-photo"><img class="frame__img" srcset="assets/pr2-diag-480.webp 480w, assets/pr2-diag-720.webp 720w, assets/pr2-diag-1000.webp 1000w, assets/pr2-diag.webp 1120w" sizes="(max-width: 639px) 480px, (max-width: 1023px) 100vw, 800px" src="assets/pr2-diag.webp" alt="Мастер AIRFLOW проверяет плату кондиционера мультиметром" width="1120" height="840" style="object-position: 40% 50%" loading="lazy" data-source="client" data-subject="диагностика"></figure>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="footer closing" id="contact" aria-labelledby="close-h">
+<footer class="footer" id="contact">
   <div class="wrap">
-    <div class="closing__cta close--type">
-      <div class="section-head">
-        <h2 id="close-h">Остались вопросы? Напишите или позвоните</h2>
-        <p>Ответим в рабочее время: <span data-hours>Пн–Сб</span>. Мы в Instagram: <a class="link" data-ig href="#contact"><span data-ig-handle>AIRFLOW</span></a></p>
+    <div class="grid">
+      <div class="span-4 stack-4">
+        <a class="nav__logo" href="#top" aria-label="AIRFLOW — наверх"><img loading="lazy" srcset="assets/logo-120.webp 120w, assets/logo-240.webp 240w, assets/logo.webp 640w" sizes="84px" src="assets/logo.webp" alt="AIRFLOW — отопление, вентиляция, кондиционирование" width="640" height="366"></a>
+        <p class="footer__lede">Продажа, монтаж под ключ и сервис кондиционеров.</p>
+        <p><span class="city-chip" data-cities>Алматы • Астана</span></p>
       </div>
-      <div class="btn-row">
-        <a class="btn btn--primary btn--xl" data-wa href="#request"><img class="wa-ico" src="assets/icons/whatsapp.svg" alt="" width="20" height="20" loading="lazy">Написать в WhatsApp</a>
-        <a class="btn btn--secondary btn--xl" data-tel href="#request">Позвонить</a>
+      <div class="span-3 start-6 footer__col"><h3>Разделы</h3><ul><li><a href="#equipment">Оборудование</a></li><li><a href="#install">Монтаж и сервис</a></li><li><a href="#works">Работы</a></li><li><a href="#standards">Стандарты</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div class="span-4 start-9 footer__col"><h3>Контакты</h3>
+        <ul class="contact-list">
+          <li><a data-tel href="#request"><span data-phone>Телефон</span></a></li>
+          <li><a data-ig href="#contact">Instagram&nbsp;<span data-ig-handle></span></a></li>
+          <li><span data-hours>Пн–Сб</span></li>
+          <li><a class="btn btn--primary" data-wa href="#request"><img class="wa-ico" src="assets/icons/whatsapp.svg" alt="" width="20" height="20" loading="lazy">Написать в WhatsApp</a></li>
+        </ul>
       </div>
     </div>
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top" aria-label="AIRFLOW — наверх"><img loading="lazy" srcset="assets/logo-120.webp 120w, assets/logo-240.webp 240w, assets/logo.webp 640w" sizes="84px" src="assets/logo.webp" alt="AIRFLOW — отопление, вентиляция, кондиционирование" width="640" height="366"></a>
-          <p class="footer__lede">Продажа, монтаж под ключ и сервис кондиционеров.</p>
-          <p><span class="city-chip" data-cities>Алматы • Астана</span></p>
-        </div>
-        <div class="span-3 start-6 footer__col"><h3>Разделы</h3><ul><li><a href="#equipment">Оборудование</a></li><li><a href="#install">Монтаж и сервис</a></li><li><a href="#works">Работы</a></li><li><a href="#faq">FAQ</a></li></ul></div>
-        <div class="span-4 start-9 footer__col"><h3>Контакты</h3>
-          <ul class="contact-list">
-            <li><a data-tel href="#request"><span data-phone>Телефон</span></a></li>
-            <li><a data-ig href="#contact">Instagram <span data-ig-handle></span></a></li>
-            <li><span data-hours>Пн–Сб</span></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer__legal">
-        <span>© <span id="year">2026</span> AIRFLOW. Кондиционеры с монтажом и сервисом.</span>
-        <span>Иконки: Lucide (ISC), логотип WhatsApp: SVG Logos (CC0).</span>
-      </div>
+    <div class="footer__legal">
+      <span>© <span id="year">2026</span> AIRFLOW. Кондиционеры с монтажом и сервисом.</span>
     </div>
   </div>
 </footer>

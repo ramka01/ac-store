@@ -30,19 +30,48 @@
   const pickArea = btn => {
     const area = btn.dataset.area;
     $$('[data-area]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-    if (ctaText) ctaText.textContent = 'Рассчитать на ' + area + ' в WhatsApp';
+    if (ctaText) ctaText.textContent = 'Рассчитать на ' + area.replace(' ', '\u00a0') + ' в WhatsApp';
     if (cta && C.whatsappNumber) cta.href = wa(hello + 'Нужен подбор кондиционера и монтаж под ключ для помещения ' + area + '. Подскажите подходящие модели и стоимость.');
   };
   $$('[data-area]').forEach(b => b.addEventListener('click', () => pickArea(b)));
   const first = $('[data-area][aria-pressed="true"]') || $('[data-area]');
   if (first) pickArea(first);
 
+  /* сервис: три карточки, одна кнопка — её текст и сообщение в WhatsApp следуют за выбранной услугой */
+  const svcBtn = $('#svcWa');
+  const svcText = $('#svcWaText');
+  const pickSvc = card => {
+    $$('.svc-card').forEach(c => c.setAttribute('aria-pressed', String(c === card)));
+    if (svcText) svcText.textContent = card.dataset.cta;
+    if (svcBtn && C.whatsappNumber) svcBtn.href = wa(hello + 'Хочу заказать услугу «' + card.dataset.svc + '». Подскажите ближайшее время и стоимость.');
+  };
+  $$('.svc-card').forEach(c => c.addEventListener('click', () => pickSvc(c)));
+  const svcFirst = $('.svc-card[aria-pressed="true"]') || $('.svc-card');
+  if (svcFirst) pickSvc(svcFirst);
+
+  /* копирование номера (удобно с компьютера) */
+  const copyStatus = $('#copy-status');
+  $$('[data-copy-phone]').forEach(btn => btn.addEventListener('click', async () => {
+    const num = C.phoneDisplay || '';
+    let ok = false;
+    try { await navigator.clipboard.writeText(num); ok = true; } catch (_) {
+      const t = document.createElement('textarea');
+      t.value = num; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0;left:-9999px';
+      document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+      t.remove();
+    }
+    const label = $('span', btn);
+    if (label) label.textContent = ok ? 'Номер скопирован' : 'Не удалось скопировать';
+    if (copyStatus) copyStatus.textContent = ok ? ' · номер ' + num + ' в буфере обмена' : '';
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { if (label) label.textContent = 'Скопировать номер'; if (copyStatus) copyStatus.textContent = ''; }, 2500);
+  }));
+
   /* заявка: без сервера, проверенные поля уходят готовым сообщением в WhatsApp */
   const form = $('#leadForm');
   if (form) {
     const status = $('[data-form-status]', form);
-    const citySel = $('#f-city');
-    if (citySel && C.cities) C.cities.forEach(c => citySel.add(new Option(c, c)));
     form.addEventListener('submit', e => {
       // неполные поля подсвечивает system.js (он слушает submit следом за нами)
       if (!form.checkValidity()) return;
