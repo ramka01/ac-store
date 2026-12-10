@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
-<link rel="preload" as="image" href="assets/hero.jpeg">
+<link rel="preload" as="image" href="assets/hero.webp" type="image/webp">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 </head>
 <body class="no-js">
@@ -77,7 +77,7 @@
 <!-- ═════ HEADER ═════ -->
 <header class="hdr" id="hdr">
   <div class="hdr-in">
-    <a href="#home" class="logo" aria-label="AIRFLOW — на главную"><img src="assets/logo.webp" alt="AIRFLOW — отопление, вентиляция, кондиционирование" width="640" height="366"></a>
+    <a href="#home" class="logo" aria-label="AIRFLOW — на главную"><img src="assets/logo.webp" alt="AIRFLOW — отопление, вентиляция, кондиционирование" width="473" height="270"></a>
     <nav class="nav" aria-label="Основная навигация">
       <a href="#home">Главная</a>
       <a href="#prices">Стоимость</a>
@@ -95,7 +95,7 @@
 
 <div class="mnav" id="mnav" aria-hidden="true">
   <div class="mnav-top">
-    <a href="#home" class="logo" data-close><img src="assets/logo.webp" alt="AIRFLOW — отопление, вентиляция, кондиционирование" width="640" height="366"></a>
+    <a href="#home" class="logo" data-close><img src="assets/logo.webp" alt="AIRFLOW — отопление, вентиляция, кондиционирование" width="473" height="270"></a>
     <button class="iconbtn" data-close aria-label="Закрыть меню"><svg class="ico"><use href="#i-x"/></svg></button>
   </div>
   <nav aria-label="Мобильная навигация">
@@ -125,15 +125,15 @@
         <a href="#prices" class="btn btn-line">Узнать стоимость</a>
       </div>
       <ul class="hero-prices fade" style="--d:.42s" aria-label="Цены на основные услуги">
-        <li><button data-service="Подбор кондиционера"><span>Подбор</span><b><small>от</small> 5 000 ₸</b></button></li>
+        <li><button data-service="Диагностика"><span>Диагностика</span><b><small>от</small> 5 000 ₸</b></button></li>
         <li><button data-service="Стандартная установка"><span>Установка</span><b><small>от</small> 50 000 ₸</b></button></li>
         <li><button data-service="Чистка и обслуживание"><span>Чистка</span><b><small>от</small> 20 000 ₸</b></button></li>
       </ul>
     </div>
     <figure class="hero-ph" id="heroPh">
-      <img src="assets/hero.jpeg" alt="Белый настенный кондиционер, установленный AIRFLOW в светлой квартире" width="1600" height="1200" fetchpriority="high" decoding="async" style="object-position:60% 40%">
+      <img src="assets/hero.webp" alt="Светлая гостиная: настенный кондиционер над диваном и журнальным столиком" width="1200" height="1499" fetchpriority="high" decoding="async" style="object-position:50% 30%">
       <a href="#process" class="hero-chip">
-        <img src="assets/service-install.jpeg" alt="" width="1280" height="960" loading="lazy" decoding="async" style="object-position:55% 45%">
+        <img src="assets/service-install.webp" alt="" width="1280" height="960" loading="lazy" decoding="async" style="object-position:55% 45%">
         <span><b>Как мы работаем</b><small>4 шага от звонка до прохлады</small></span>
         <span class="go"><svg class="ico"><use href="#i-go"/></svg></span>
       </a>
@@ -156,32 +156,23 @@
       <h2 class="h2" id="price-h">Понятно <em>о стоимости</em></h2>
       <p class="lead">Стоимость зависит от оборудования, условий монтажа и объёма работ.</p>
       <figure class="pr-ph" aria-hidden="true">
-        <img src="assets/cat-onoff.jpeg" alt="Мастер AIRFLOW у установленного настенного кондиционера с пультом в руке" data-k="select" width="960" height="720" loading="lazy" decoding="async" class="on">
-        <img src="assets/cat-large.jpeg" alt="Настенный кондиционер в просторной гостиной, мастер AIRFLOW на стремянке" data-k="unit" width="960" height="720" loading="lazy" decoding="async">
-        <img src="assets/service-install.jpeg" alt="Мастер AIRFLOW вакуумирует систему после монтажа, пол укрыт плёнкой" data-k="install" width="1280" height="960" loading="lazy" decoding="async">
-        <!-- «Монтаж в два этапа»: временно фото с балкона; замените на фото штробления трассы (assets/…), когда оно будет -->
-        <img src="assets/case-astana-balcony.jpeg" alt="Мастер AIRFLOW подключает трассу к наружному блоку на балконе" data-k="stage" width="1080" height="810" loading="lazy" decoding="async">
-        <img src="assets/case-almaty-clean.jpeg" alt="Мастер AIRFLOW чистит внутренний блок кондиционера под защитным чехлом" data-k="clean" width="1080" height="810" loading="lazy" decoding="async">
-        <img src="assets/cat-inverter.jpeg" alt="Мастер AIRFLOW проверяет температуру воздуха из кондиционера" data-k="diag" width="960" height="720" loading="lazy" decoding="async">
-        <img src="assets/cat-commercial.jpeg" alt="Мастер AIRFLOW настраивает систему с несколькими внутренними блоками" data-k="project" width="960" height="720" loading="lazy" decoding="async">
-        <figcaption><span id="prCap">Подбор бытового кондиционера</span><b id="prCapP">от 5 000 ₸</b></figcaption>
+        <img src="assets/consult.webp" alt="Мастер AIRFLOW показывает клиентке место для внутреннего блока" data-k="unit" width="1120" height="840" loading="lazy" decoding="async" class="on">
+        <img src="assets/service-install.webp" alt="Мастер AIRFLOW вакуумирует систему после монтажа, пол укрыт плёнкой" data-k="install" width="1280" height="960" loading="lazy" decoding="async">
+        <img src="assets/stage-chase.webp" alt="Мастер AIRFLOW закладывает трассу в штробу во время ремонта" data-k="stage" width="1080" height="810" loading="lazy" decoding="async">
+        <img src="assets/case-almaty-clean.webp" alt="Мастер AIRFLOW чистит внутренний блок кондиционера под защитным чехлом" data-k="clean" width="1080" height="810" loading="lazy" decoding="async">
+        <img src="assets/cat-inverter.webp" alt="Мастер AIRFLOW проверяет температуру воздуха из кондиционера" data-k="diag" width="960" height="720" loading="lazy" decoding="async">
+        <figcaption><span id="prCap">Продажа сплит-системы</span><b id="prCapP">от 150 000 ₸</b></figcaption>
       </figure>
       <button class="btn btn-dark" data-consult="Хочу узнать стоимость работ">Рассчитать стоимость <svg class="ico ico-go"><use href="#i-go"/></svg></button>
     </div>
     <div class="pr-list">
       <h3 class="pr-group">Бытовые кондиционеры</h3>
       <ul>
-        <li><button class="pr-row" data-service="Подбор кондиционера" data-ph="select"><span class="pr-t"><b>Подбор бытового кондиционера</b><span>Консультация и подбор под одно помещение.</span></span><span class="pr-p"><small>от</small> 5 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
         <li><button class="pr-row" data-service="Продажа сплит-системы" data-ph="unit"><span class="pr-t"><b>Продажа сплит-системы</b><span>Пример бюджета на оборудование. Монтаж отдельно.</span></span><span class="pr-p"><small>от</small> 150 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
         <li><button class="pr-row" data-service="Стандартная установка" data-ph="install"><span class="pr-t"><b>Стандартная установка</b><span>Один бытовой кондиционер. Состав работ и материалы — по смете.</span></span><span class="pr-p"><small>от</small> 50 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
         <li><button class="pr-row" data-service="Монтаж в два этапа" data-ph="stage"><span class="pr-t"><b>Монтаж в два этапа</b><span>Закладка трассы во время ремонта и установка блоков после отделки.</span></span><span class="pr-p"><small>от</small> 80 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
         <li><button class="pr-row" data-service="Чистка и обслуживание" data-ph="clean"><span class="pr-t"><b>Чистка и обслуживание</b><span>Один бытовой кондиционер. Объём работ зависит от состояния.</span></span><span class="pr-p"><small>от</small> 20 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
-        <li><button class="pr-row" data-service="Диагностика" data-ph="diag"><span class="pr-t"><b>Диагностика</b><span>Поиск неисправности. Ремонт и запчасти отдельно.</span></span><span class="pr-p"><small>от</small> 10 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
-      </ul>
-      <h3 class="pr-group">Проекты и коммерческие системы</h3>
-      <ul>
-        <li><button class="pr-row" data-service="Проектирование HVAC" data-ph="project"><span class="pr-t"><b>Проектирование HVAC</b><span>Пример стартового бюджета. Расчёт по площади и составу проекта.</span></span><span class="pr-p"><small>от</small> 100 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
-        <li><button class="pr-row pr-proj" data-service="VRF, вентиляция и чиллеры" data-ph="project"><span class="pr-t"><b>VRF, вентиляция и чиллеры</b><span>Оборудование, монтаж и пусконаладка — по индивидуальной смете.</span></span><span class="pr-p">По проекту</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
+        <li><button class="pr-row" data-service="Диагностика" data-ph="diag"><span class="pr-t"><b>Диагностика</b><span>Поиск неисправности. Ремонт и запчасти отдельно.</span></span><span class="pr-p"><small>от</small> 5 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
       </ul>
     </div>
   </div>
@@ -219,23 +210,23 @@
     <div class="svc">
       <article class="sv"><span class="si"><svg class="ico"><use href="#i-box"/></svg></span><h3>Продажа</h3><p>Бытовые и полупромышленные системы ведущих брендов под задачу и бюджет.</p><button class="link-go" data-service="Подбор и покупка кондиционера">Оставить заявку <svg class="ico"><use href="#i-go"/></svg></button></article>
       <article class="sv sv-ph sv-wide">
-        <img src="assets/service-install.jpeg" alt="Мастер AIRFLOW вакуумирует систему после монтажа" width="1280" height="960" loading="lazy" decoding="async" style="object-position:55% 38%">
+        <img src="assets/install.webp" alt="Мастер AIRFLOW подключает внутренний блок, рядом на стене вакуумный насос" width="1600" height="893" loading="lazy" decoding="async" style="object-position:50% 35%">
         <div class="sv-in"><h3>Установка</h3><p>Замер, согласование места блоков, монтаж трассы, вакуумирование и пусконаладка. Убираем за собой.</p><button class="link-go" data-service="Установка">Оставить заявку <svg class="ico"><use href="#i-go"/></svg></button></div>
       </article>
       <article class="sv sv-ph">
-        <img src="assets/case-almaty-clean.jpeg" alt="Мастер AIRFLOW чистит внутренний блок кондиционера" width="1080" height="810" loading="lazy" decoding="async" style="object-position:62% 30%">
+        <img src="assets/clean.webp" alt="Мастер AIRFLOW протирает теплообменник внутреннего блока" width="1600" height="893" loading="lazy" decoding="async" style="object-position:50% 30%">
         <div class="sv-in"><h3>Чистка</h3><p>Чистка внутреннего блока, теплообменника и дренажа.</p><button class="link-go" data-service="Чистка">Оставить заявку <svg class="ico"><use href="#i-go"/></svg></button></div>
       </article>
       <article class="sv sv-ph">
-        <img src="assets/cat-inverter.jpeg" alt="Мастер AIRFLOW проверяет работу кондиционера" width="960" height="720" loading="lazy" decoding="async" style="object-position:45% 30%">
+        <img src="assets/cat-inverter.webp" alt="Мастер AIRFLOW проверяет работу кондиционера" width="960" height="720" loading="lazy" decoding="async" style="object-position:45% 30%">
         <div class="sv-in"><h3>Обслуживание</h3><p>Проверка давления, электрики, дренажа и работы во всех режимах.</p><button class="link-go" data-service="Обслуживание">Оставить заявку <svg class="ico"><use href="#i-go"/></svg></button></div>
       </article>
       <article class="sv sv-ph">
-        <img src="assets/case-astana-balcony.jpeg" alt="Мастер AIRFLOW у наружного блока кондиционера на балконе" width="1080" height="810" loading="lazy" decoding="async" style="object-position:50% 35%">
+        <img src="assets/freon.webp" alt="Мастер AIRFLOW заправляет кондиционер фреоном у наружного блока на балконе" width="1600" height="893" loading="lazy" decoding="async" style="object-position:68% 45%">
         <div class="sv-in"><h3>Заправка фреоном</h3><p>Поиск утечек и дозаправка хладагентом по давлению и весу.</p><button class="link-go" data-service="Заправка фреоном">Оставить заявку <svg class="ico"><use href="#i-go"/></svg></button></div>
       </article>
       <article class="sv sv-ph">
-        <img src="assets/cat-commercial.jpeg" alt="Мастер AIRFLOW проверяет систему кондиционирования тестером" width="960" height="720" loading="lazy" decoding="async" style="object-position:50% 35%">
+        <img src="assets/cat-commercial.webp" alt="Мастер AIRFLOW проверяет систему кондиционирования тестером" width="960" height="720" loading="lazy" decoding="async" style="object-position:50% 35%">
         <div class="sv-in"><h3>Ремонт</h3><p>Диагностика, замена плат, датчиков и вентиляторов. Стоимость называем до начала ремонта.</p><button class="link-go" data-service="Ремонт">Оставить заявку <svg class="ico"><use href="#i-go"/></svg></button></div>
       </article>
       <article class="sv sv-dark"><span class="si"><svg class="ico"><use href="#i-headset"/></svg></span><h3>Другая задача?</h3><p>Опишите её, и мы подскажем решение, сроки и стоимость.</p><button class="btn btn-milk btn-sm" data-consult>Обсудить задачу</button></article>
@@ -247,8 +238,8 @@
 <section class="band" id="about" aria-labelledby="ab-h">
   <div class="wrap about">
     <div class="about-ph">
-      <figure class="ph"><img src="assets/case-almaty-flat.jpeg" alt="Гостиная после монтажа: настенный кондиционер и мастер AIRFLOW" width="1080" height="810" loading="lazy" decoding="async" style="object-position:52% 50%"></figure>
-      <div class="team"><img src="assets/master.jpeg" alt="" width="160" height="160" loading="lazy" decoding="async"><span><b>Мастер AIRFLOW</b><small>монтаж и сервис</small></span></div>
+      <figure class="ph"><img src="assets/family.webp" alt="Семья отдыхает на диване в гостиной с настенным кондиционером" width="1100" height="1283" loading="lazy" decoding="async" style="object-position:50% 50%"></figure>
+      <div class="team"><img src="assets/master.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><span><b>Мастер AIRFLOW</b><small>монтаж и сервис</small></span></div>
     </div>
     <div>
       <h2 id="ab-h" class="h2">Одна команда <em>на весь цикл</em></h2>
@@ -322,7 +313,7 @@
 <!-- ═════ FOOTER / CONTACTS ═════ -->
 <footer class="ftr" id="contacts">
   <div class="ftr-top on-photo">
-    <div class="ftr-bg" aria-hidden="true"><img src="assets/hero.jpeg" alt="" width="1600" height="1200" loading="lazy" decoding="async" style="object-position:50% 40%"></div>
+    <div class="ftr-bg" aria-hidden="true"><img src="assets/footer.webp" alt="" width="1600" height="894" loading="lazy" decoding="async" style="object-position:50% 30%"></div>
     <div class="wrap ftr-cta">
       <h2>Комфорт, который <em>не замечаешь</em></h2>
       <p>Расскажите о помещении, а мы подберём модель, привезём и установим</p>
@@ -335,7 +326,7 @@
           <a href="#home" class="logo light" aria-label="AIRFLOW — наверх"><img src="assets/logo-light.webp" alt="AIRFLOW — отопление, вентиляция, кондиционирование" width="640" height="366" loading="lazy"></a>
           <p class="about-t">Продажа, установка и обслуживание кондиционеров для квартир, домов, офисов и магазинов в Алматы и Астане.</p>
         </div>
-        <div><h4>Услуги и цены</h4><ul><li><a href="#prices">Стоимость работ</a></li><li><button data-service="Стандартная установка">Установка</button></li><li><button data-service="Чистка и обслуживание">Чистка и обслуживание</button></li><li><button data-service="Диагностика">Диагностика</button></li><li><button data-service="Проектирование HVAC">Проектирование HVAC</button></li></ul></div>
+        <div><h4>Услуги и цены</h4><ul><li><a href="#prices">Стоимость работ</a></li><li><button data-service="Стандартная установка">Установка</button></li><li><button data-service="Чистка и обслуживание">Чистка и обслуживание</button></li><li><button data-service="Диагностика">Диагностика</button></li></ul></div>
         <div><h4>Компания</h4><ul><li><a href="#about">О компании</a></li><li><a href="#services">Услуги</a></li><li><a href="#process">Как мы работаем</a></li><li><a href="#request">Оставить заявку</a></li></ul></div>
         <div><h4>Контакты</h4><ul id="ftrContacts"><li><a data-tel href="tel:+77029216784"><span data-phone>+7 702 921 6784</span></a></li><li><a data-wa href="https://wa.me/77029216784" target="_blank" rel="noopener">WhatsApp</a></li><li><a data-ig href="https://www.instagram.com/airflow.hvac.kz/" target="_blank" rel="noopener">Instagram&nbsp;<span data-ig-handle>@airflow.hvac.kz</span></a></li><li><span data-cities>Алматы и Астана</span></li><li><span data-hours>Пн–Сб, 09:00–19:00</span></li><li id="addrItem" hidden><span id="addrText"></span></li><li id="mapItem" hidden><a id="mapLink" href="#" target="_blank" rel="noopener">Открыть карту</a></li></ul></div>
     </div>
