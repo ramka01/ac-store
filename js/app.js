@@ -78,6 +78,15 @@ if (C.address) { $('#addrText').textContent = C.address; $('#addrItem').hidden =
 if (C.twoGisUrl && /^https:\/\//.test(C.twoGisUrl)) { $('#mapLink').href = C.twoGisUrl; $('#mapItem').hidden = false; }
 const yearEl = $('#year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+/* ───────── canonical and share links from siteUrl (the same values are written in <head> for crawlers) ───────── */
+if (/^https:\/\//.test(C.siteUrl || '')) {
+  const base = C.siteUrl.replace(/\/?$/, '/');
+  const set = (sel, attr, v) => { const el = $(sel); if (el) el.setAttribute(attr, v); };
+  set('link[rel="canonical"]', 'href', base);
+  set('meta[property="og:url"]', 'content', base);
+  set('meta[property="og:image"]', 'content', base + 'share.jpg');
+}
+
 /* ───────── prices: models from js/products.js ───────── */
 const money = n => Math.round(n).toLocaleString(C.locale || 'ru-RU') + '\u00a0' + (C.currency || '₸');
 const MODELS = (window.AIRFLOW_MODELS || []).filter(m => m && m.unitPrice > 0);
