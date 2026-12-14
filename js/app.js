@@ -72,6 +72,7 @@ if (C.email) {
 }
 if (C.hours) $$('[data-hours]').forEach(e => { e.textContent = C.hours; });
 if (C.instagramUrl) $$('[data-ig]').forEach(a => { a.href = C.instagramUrl; });
+else $$('[data-ig]').forEach(a => { (a.closest('li') || a).hidden = true; });
 if (C.instagramHandle) $$('[data-ig-handle]').forEach(e => { e.textContent = C.instagramHandle; });
 if (C.cities && C.cities.length) $$('[data-cities]').forEach(e => { e.textContent = C.cities.join(' и '); });
 if (C.address) { $('#addrText').textContent = C.address; $('#addrItem').hidden = false; }
