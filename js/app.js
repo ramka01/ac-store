@@ -100,7 +100,7 @@ const plural = (n, f) => f[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 &
    Compact view: 3 cards on phones, 6 wider; «Показать ещё» adds a page, «Весь каталог» opens all,
    «Свернуть» returns to the compact view. Any filter change returns to the compact view. */
 {
-  const list = $('#models'), bar = $('#catBar'), chips = $('#modelsFilter'), fArea = $('#fArea'), fSort = $('#fSort');
+  const list = $('#models'), bar = $('#catalog'), chips = $('#modelsFilter'), fArea = $('#fArea'), fSort = $('#fSort');
   const moreBar = $('#modelsMoreBar'), count = $('#modelsCount'), bMore = $('#modelsMore'), bAll = $('#modelsAll'), bLess = $('#modelsLess');
   if (list && MODELS.length) {
     const phone = matchMedia('(max-width: 600px)');
@@ -203,6 +203,19 @@ const plural = (n, f) => f[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 &
       st.brand = b.dataset.brand; reset();
       b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
     });
+    // bring the pressed chip into the strip's view without moving the page
+    const showChip = () => { const on = st.brand && $('[aria-pressed="true"]', chips); if (on) chips.scrollLeft += on.getBoundingClientRect().left - chips.getBoundingClientRect().left - 20; return on; };
+    // brands band under the first screen (?brand=LG#catalog): pick the brand and scroll to the catalog without a reload
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[data-brand-link]');
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const b = brands.find(x => x === a.dataset.brandLink); if (!b) return;
+      e.preventDefault();
+      st.brand = b; reset();
+      const on = showChip();
+      bar.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      if (on) on.focus({ preventScroll: true });
+    });
     fArea.addEventListener('change', () => { st.area = fArea.value; reset(); });
     fSort.addEventListener('change', () => { st.sort = fSort.value; reset(); });
     bMore.addEventListener('click', () => {
@@ -229,9 +242,7 @@ const plural = (n, f) => f[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 &
     bar.hidden = false;
     readUrl();
     reset();
-    // a brand from the link: bring its chip into the strip's view without moving the page
-    const on = st.brand && $('[aria-pressed="true"]', chips);
-    if (on) chips.scrollLeft += on.getBoundingClientRect().left - chips.getBoundingClientRect().left - 20;
+    showChip();
   } else if (list) list.hidden = true;
 }
 
@@ -248,23 +259,24 @@ $$('[data-install-from]').forEach(e => { if (INSTALL > 0) e.textContent = `: с�
   });
 }
 
-/* ───────── first screen: cities, terms, lowest price with installation ───────── */
+/* ───────── first screen: cities, terms (models and brands count, warranty, Kaspi, installs) ───────── */
 {
   // «в Алматы и Астане»: -а → -е (Астана → Астане), остальные названия не меняются; своя форма — C.citiesIn
   const inCity = c => /а$/.test(c) ? c.slice(0, -1) + 'е' : c;
   const where = C.citiesIn || (C.cities && C.cities.length ? 'в ' + joinAnd(C.cities.map(inCity)) : '');
   if (where) $$('[data-cities-in]').forEach(e => { e.textContent = where; });
-  const w = $('.hero-usp [data-warranty]');
-  if (w) { if (C.warrantyText) w.textContent = C.warrantyText; else w.hidden = true; }
-  const k = $('.hero-usp [data-kaspi]'); if (k) k.hidden = !C.kaspiInstallment;
-  const n = $('.hero-usp [data-installs]');
-  if (n && C.installsCount) { n.textContent = C.installsCount + ' установок'; n.hidden = false; }
-  const hp = $('.hero-price');
-  if (hp) {
-    // lowest price of a model that comes with copper pipes + standard installation
-    const kit = MODELS.filter(hasCopper);
-    if (kit.length && INSTALL > 0) $('[data-min-price]', hp).textContent = money(Math.min(...kit.map(m => m.price_retail_kzt)) + INSTALL);
-    else hp.hidden = true;
+  const pts = $('.hero-pts');
+  if (pts) {
+    const w = $('[data-warranty]', pts); if (w) w.hidden = !C.warrantyText;
+    const k = $('[data-kaspi]', pts); if (k) k.hidden = !C.kaspiInstallment;
+    const n = $('[data-installs]', pts);
+    if (n && C.installsCount) { $('b', n).textContent = C.installsCount + ' установок'; n.hidden = false; }
+    // «47 моделей», «12 брендов» from js/products.js
+    const mn = $('[data-models-n]', pts), bn = $('[data-brands-n]', pts), nb = new Set(MODELS.map(m => m.brand)).size;
+    if (MODELS.length) {
+      mn.textContent = `${MODELS.length} ${plural(MODELS.length, ['модель', 'модели', 'моделей'])}`;
+      bn.textContent = `${nb} ${plural(nb, ['бренд', 'бренда', 'брендов'])} с ценами`;
+    } else mn.closest('li').hidden = true;
   }
 }
 
@@ -399,12 +411,14 @@ function bindForm(form) {
 bindForm($('#leadForm'));
 
 /* ───────── header, nav, to-top ───────── */
-const hdr = $('#hdr'), toTop = $('#toTop');
+const hdr = $('#hdr'), toTop = $('#toTop'), fab = $('.fab');
 let ticking = false;
 function onScroll() {
   const y = scrollY, H = innerHeight;
   hdr.classList.toggle('scrolled', y > 24);
   toTop.classList.toggle('on', y > 900);
+  // desktop: at the very top the hero's own WhatsApp/Instagram buttons are on screen, so the dock waits (CSS, >960px)
+  fab.classList.toggle('rest', y < 60);
   ticking = false;
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });

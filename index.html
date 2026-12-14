@@ -129,17 +129,21 @@
 <section class="hero" aria-labelledby="h1">
   <div class="wrap hero-grid">
     <div class="hero-txt">
-      <h1 id="h1">Кондиционеры с&nbsp;установкой <em data-cities-in>в Алматы и Астане</em></h1>
-      <ul class="hero-usp" aria-label="Условия">
-        <li>Под ключ за 1 день</li>
-        <li data-warranty>официальная гарантия производителя</li>
-        <li data-kaspi hidden>рассрочка Kaspi</li>
-        <li data-installs hidden></li>
+      <div class="hero-top">
+        <h1 id="h1">Кондиционеры с&nbsp;установкой <em data-cities-in>в Алматы и Астане</em></h1>
+        <p class="hero-sub">Подберём модель под площадь вашей комнаты, привезём и&nbsp;установим под ключ за&nbsp;1&nbsp;день.</p>
+      </div>
+      <!-- три факта с сайта; kaspiInstallment и installsCount из js/config.js добавляют свои пункты -->
+      <ul class="hero-pts" aria-label="Условия">
+        <li><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg><p><b data-models-n>47 моделей</b><span data-brands-n>12 брендов с ценами</span></p></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-headset"/></svg><p><b>Бесплатная консультация</b><span>Предложим 2–3 модели под комнату</span></p></li>
+        <li data-warranty><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg><p><b>Официальная гарантия</b><span>От производителя, срок в талоне</span></p></li>
+        <li data-kaspi hidden><svg class="ico" aria-hidden="true"><use href="#i-bag"/></svg><p><b>Рассрочка Kaspi</b></p></li>
+        <li data-installs hidden><svg class="ico" aria-hidden="true"><use href="#i-wrench"/></svg><p><b></b></p></li>
       </ul>
-      <p class="hero-price"><small>от</small> <b data-min-price>139 200 ₸</b> <span>с установкой</span></p>
       <div class="hero-cta">
         <span class="wa-ig"><a class="btn btn-dark" data-wa="hero" href="https://wa.me/77029216784" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg>Написать в WhatsApp</a><a class="btn btn-line btn-ig" data-ig href="https://www.instagram.com/airflow.hvac.kz/" target="_blank" rel="noopener" aria-label="Instagram AIRFLOW" title="Instagram"><svg class="ico" aria-hidden="true"><use href="#i-ig"/></svg></a></span>
-        <a href="#prices" class="btn btn-line">Смотреть цены</a>
+        <a href="#catalog" class="btn btn-line">Смотреть каталог</a>
       </div>
     </div>
     <figure class="hero-ph" id="heroPh">
@@ -157,7 +161,8 @@
 <section class="brands-band" id="brands" aria-label="Бренды">
   <div class="wrap brands-in">
     <p>Работаем с техникой ведущих брендов</p>
-    <ul class="brands" translate="no"><li class="brand">Almacom</li><li class="brand">LG</li><li class="brand">Gree</li></ul>
+    <!-- бренд открывает каталог с этим фильтром (?brand=…#catalog) -->
+    <ul class="brands" translate="no"><li><a class="brand" href="?brand=Almacom#catalog" data-brand-link="Almacom" aria-label="Almacom: модели в каталоге">Almacom</a></li><li><a class="brand" href="?brand=LG#catalog" data-brand-link="LG" aria-label="LG: модели в каталоге">LG</a></li><li><a class="brand" href="?brand=Gree#catalog" data-brand-link="Gree" aria-label="Gree: модели в каталоге">Gree</a></li><li><a class="brand" href="?brand=Haier#catalog" data-brand-link="Haier" aria-label="Haier: модели в каталоге">Haier</a></li><li><a class="brand" href="?brand=Samsung#catalog" data-brand-link="Samsung" aria-label="Samsung: модели в каталоге">Samsung</a></li><li><a class="brand" href="?brand=MDV#catalog" data-brand-link="MDV" aria-label="MDV: модели в каталоге">MDV</a></li><li><a class="brand" href="?brand=OTEX#catalog" data-brand-link="OTEX" aria-label="OTEX: модели в каталоге">OTEX</a></li><li><a class="brand" href="?brand=Atlantic#catalog" data-brand-link="Atlantic" aria-label="Atlantic: модели в каталоге">Atlantic</a></li></ul>
   </div>
 </section>
 
@@ -169,7 +174,7 @@
       <p class="lead">Цена в карточке — за кондиционер, монтаж считается отдельно<span data-install-from>: стандартная установка от 45 000 ₸</span>. Модель подбираем по площади комнаты.</p>
     </div>
     <!-- фильтры и карточки строит js/app.js из js/products.js -->
-    <div class="cat-bar" id="catBar" hidden>
+    <div class="cat-bar" id="catalog" hidden>
       <div class="mdl-filter" id="modelsFilter" role="group" aria-label="Бренд"></div>
       <div class="cat-tools">
         <label class="cat-sel"><span class="sr-only">Площадь комнаты</span><svg class="ico" aria-hidden="true"><use href="#i-area"/></svg><span class="cat-val" aria-hidden="true">Площадь</span>
