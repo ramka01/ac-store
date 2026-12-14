@@ -12,6 +12,7 @@
  *   installation_kit     — комплектация, как в прайсе («С медными трубами 3 м», «Без инсталляции», …)
  *   price_retail_kzt     — итоговая розничная цена, ₸ (её и видит покупатель)
  *   photo                — фото в assets/models/*.webp; пусто — в карточке будет название бренда
+ *   photo_sample         — true: фото взято для примера (не этой модели), в карточке будет подпись «Фото для примера»
  *
  * Не добавляйте сюда оптовые цены и внутренние пометки: этот файл виден любому посетителю сайта.
  * «С установкой» на первом экране = самая низкая цена модели с медными трубами в комплекте
@@ -76,8 +77,8 @@ window.AIRFLOW_MODELS = [
   { brand: 'OTEX', series: 'TXi Inverter', model: 'OWM-12TXi', type: 'Inverter', area_m2: '25-34', wifi: false, installation_kit: 'С медными трубами 3 м', price_retail_kzt: 147600, photo: 'assets/models/otex_txi.webp' },
 
   // ───── Ditreex ─────
-  { brand: 'Ditreex', series: 'K6XA61B', model: 'DTXS-12K6XA61B', type: 'On/Off', area_m2: '30-35', wifi: false, installation_kit: 'Без инсталляции', price_retail_kzt: 141254, photo: '' }, // TODO: нет фото модели — положите файл в assets/models/ и укажите photo
-  { brand: 'Ditreex', series: 'D6XAC1B Inverter', model: 'DTXS-12D6XAC1B', type: 'Inverter', area_m2: '30-35', wifi: false, installation_kit: 'Без инсталляции', price_retail_kzt: 171495, photo: '' }, // TODO: нет фото модели — положите файл в assets/models/ и укажите photo
+  { brand: 'Ditreex', series: 'K6XA61B', model: 'DTXS-12K6XA61B', type: 'On/Off', area_m2: '30-35', wifi: false, installation_kit: 'Без инсталляции', price_retail_kzt: 141254, photo: 'assets/models/sample_white_a.webp', photo_sample: true }, // TODO: фото для примера — замените на фото этой модели и уберите photo_sample
+  { brand: 'Ditreex', series: 'D6XAC1B Inverter', model: 'DTXS-12D6XAC1B', type: 'Inverter', area_m2: '30-35', wifi: false, installation_kit: 'Без инсталляции', price_retail_kzt: 171495, photo: 'assets/models/sample_white_a.webp', photo_sample: true }, // TODO: фото для примера — замените на фото этой модели и уберите photo_sample
 
   // ───── Aufit ─────
   { brand: 'Aufit', series: 'Inverter Wi-Fi', model: 'Aufit 09', type: 'Inverter', area_m2: '20-25', wifi: true, installation_kit: 'С медными трубами', price_retail_kzt: 125000, photo: 'assets/models/aufit.webp' },
@@ -88,5 +89,5 @@ window.AIRFLOW_MODELS = [
   { brand: 'Changhong', series: 'CHGL', model: 'Changhong 18 (CHGL-18DL)', type: 'On/Off', area_m2: '50', wifi: false, installation_kit: 'С медной трубой', price_retail_kzt: 182000, photo: 'assets/models/changhong.webp' },
 
   // ───── Atlantic ─────
-  { brand: 'Atlantic', series: 'On/Off', model: 'Atlantic 12', type: 'On/Off', area_m2: 'до 38', wifi: false, installation_kit: 'С медной инсталляцией 6-12', price_retail_kzt: 142000, photo: '' }, // TODO: нет фото модели — положите файл в assets/models/ и укажите photo
+  { brand: 'Atlantic', series: 'On/Off', model: 'Atlantic 12', type: 'On/Off', area_m2: 'до 38', wifi: false, installation_kit: 'С медной инсталляцией 6-12', price_retail_kzt: 142000, photo: 'assets/models/sample_white_b.webp', photo_sample: true }, // TODO: фото для примера — замените на фото этой модели и уберите photo_sample
 ];

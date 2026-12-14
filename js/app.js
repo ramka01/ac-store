@@ -96,75 +96,142 @@ const hasCopper = m => /медн/i.test(m.installation_kit || '');
 const joinAnd = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' и ' + a[a.length - 1] : (a[0] || '');
 const plural = (n, f) => f[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2];
 
-/* ───────── prices: model cards, grouped by brand, with a brand filter ─────────
-   «Все»: one model of each brand, the rest under «Показать все модели» (then grouped with brand headings);
-   a brand chip: every model of that brand. */
+/* ───────── catalog: cards from js/products.js, brand / area / price filters, «show more» paging ─────────
+   Compact view: 3 cards on phones, 6 wider; «Показать ещё» adds a page, «Весь каталог» opens all,
+   «Свернуть» returns to the compact view. Any filter change returns to the compact view. */
 {
-  const list = $('#models'), more = $('#modelsMore'), bar = $('#modelsFilter');
+  const list = $('#models'), bar = $('#catBar'), chips = $('#modelsFilter'), fArea = $('#fArea'), fSort = $('#fSort');
+  const moreBar = $('#modelsMoreBar'), count = $('#modelsCount'), bMore = $('#modelsMore'), bAll = $('#modelsAll'), bLess = $('#modelsLess');
   if (list && MODELS.length) {
+    const phone = matchMedia('(max-width: 600px)');
+    const page = () => phone.matches ? 3 : 6;
     const brands = [...new Set(MODELS.map(m => m.brand))];
-    const byBrand = b => MODELS.filter(m => m.brand === b);
     const fullName = m => m.model.toLowerCase().startsWith(m.brand.toLowerCase()) ? m.model : `${m.brand} ${m.model}`;
     const area = m => String(m.area_m2 || '').trim().replace(/\s*-\s*/, '–');
+    const areaMax = m => Math.max(0, ...(String(m.area_m2 || '').match(/\d+/g) || []).map(Number));
+    const bucket = m => { const x = areaMax(m); return !x ? '' : x <= 25 ? 's' : x < 50 ? 'm' : 'l'; };
     const kit = m => {
       const k = String(m.installation_kit || '').trim();
       if (!k || /уточн/i.test(k)) return { cls: 'ask', icon: 'info', text: 'уточняйте при заказе' };
-      return { cls: hasCopper(m) ? 'yes' : 'no', icon: hasCopper(m) ? 'check' : 'minus', text: (k.charAt(0).toLowerCase() + k.slice(1)).replace(/(\d) м(?![а-яё])/g, '$1\u00a0м') };
+      return { cls: hasCopper(m) ? 'yes' : 'no', icon: hasCopper(m) ? 'check' : 'minus', text: (k.charAt(0).toLowerCase() + k.slice(1)).replace(/(\d) м(?![а-яё])/g, '$1 м') };
     };
-    const card = (m, first) => {
-      const isInv = /inverter/i.test(m.type), tags = [isInv ? 'Inverter' : 'On/Off', m.wifi ? 'Wi-Fi' : ''].filter(Boolean);
-      const a = area(m), k = kit(m), name = fullName(m);
-      const text = `Здравствуйте! Хочу эту модель: ${name} (${[m.series, ...tags].filter(Boolean).join(' · ')})${a ? ', для комнаты ' + a + ' м²' : ''}. На сайте цена ${money(m.price_retail_kzt)}.`;
+    const models = n => `${n} ${plural(n, ['модель', 'модели', 'моделей'])}`;
+    const card = m => {
+      const isInv = /inverter/i.test(m.type), a = area(m), k = kit(m), name = fullName(m), price = money(m.price_retail_kzt);
+      const series = m.series && m.series !== m.type ? m.series : '';
+      const tags = [isInv ? 'Inverter' : 'On/Off', m.wifi ? 'Wi-Fi' : ''].filter(Boolean);
+      const about = [series, ...tags.filter(t => !series.toLowerCase().includes(t.toLowerCase()))].filter(Boolean).join(', ');
+      const text = `Здравствуйте! Хочу заказать ${name}${about ? ' — ' + about : ''}${a ? ', для комнаты ' + a + ' м²' : ''}. Цена на сайте ${price}. Подскажите, есть ли в наличии?`;
       const ph = m.photo
-        ? `<img src="${esc(m.photo)}" alt="${esc(name)}" width="720" height="480" loading="lazy" decoding="async">`
+        ? `<img src="${esc(m.photo)}" alt="${m.photo_sample ? '' : esc(name)}" width="720" height="480" loading="lazy" decoding="async">${m.photo_sample ? '<span class="mdl-ph-note" aria-hidden="true">Фото для примера</span>' : ''}`
         : `<span class="mdl-ph-brand" aria-hidden="true">${esc(m.brand)}</span>`;
-      return `<li class="mdl" data-brand="${esc(m.brand)}"${first ? ' data-first' : ''}>
-        <div class="mdl-ph${m.photo ? '' : ' mdl-ph-none'}">${ph}</div>
+      const li = document.createElement('li');
+      li.className = 'mdl';
+      li.innerHTML = `<div class="mdl-ph${m.photo ? '' : ' mdl-ph-none'}">${ph}</div>
         <div class="mdl-in">
-          <h4 class="mdl-t">${esc(m.model)}</h4>
-          <p class="mdl-meta">${esc([m.brand, m.series].filter(Boolean).join(' · '))}</p>
-          <p class="mdl-tags">${tags.map(t => `<span${t === 'Inverter' ? ' class="inv"' : ''}>${esc(t)}</span>`).join('')}</p>
+          <h3 class="mdl-t" translate="no">${esc(m.model)}</h3>
+          <p class="mdl-meta" translate="no"><b>${esc(m.brand)}</b>${series ? ' ' + esc(series) : ''}</p>
+          <p class="mdl-tags">${tags.map(t => `<span${t === 'Inverter' ? ' class="inv"' : ''}>${esc(t)}</span>`).join('')}${m.photo_sample ? '<span class="sample">Фото для примера</span>' : ''}</p>
           <ul class="mdl-spec">
             ${a ? `<li>${ico('area')}<span>Для комнаты ${esc(a)} м²</span></li>` : ''}
             <li class="kit-${k.cls}">${ico(k.icon)}<span>Комплектация: ${esc(k.text)}</span></li>
           </ul>
-          <p class="mdl-price">${money(m.price_retail_kzt)}</p>
-          <a class="btn btn-dark btn-sm btn-block" data-wa="prices-model" data-wa-text="${esc(text)}" target="_blank" rel="noopener">Хочу эту модель</a>
-        </div>
-      </li>`;
+          <div class="mdl-buy">
+            <p class="mdl-price">${price}</p>
+            <a class="btn btn-dark btn-sm" data-wa="prices-model" data-wa-text="${esc(text)}" target="_blank" rel="noopener" aria-label="Заказать ${esc(name)} в WhatsApp">${ico('chat')}Заказать</a>
+          </div>
+        </div>`;
+      setWa($('[data-wa]', li));
+      return li;
     };
-    const head = b => { const n = byBrand(b).length; return `<li class="mdl-grp" data-brand="${esc(b)}" hidden><h3>${esc(b)}</h3><span>${n} ${plural(n, ['модель', 'модели', 'моделей'])}</span></li>`; };
-    list.innerHTML = brands.map(b => head(b) + byBrand(b).map((m, i) => card(m, i === 0)).join('')).join('');
-    $$('[data-wa]', list).forEach(setWa);
+    const CARD = new Map(MODELS.map(m => [m, card(m)]));
+    // «По умолчанию» with every brand: one model of each brand in turn, so the first screen shows several brands
+    const mixed = [];
+    for (let i = 0; mixed.length < MODELS.length; i++) brands.forEach(b => { const m = MODELS.filter(x => x.brand === b)[i]; if (m) mixed.push(m); });
 
-    let brand = '', open = false;
-    const label = `Показать все модели (${MODELS.length})`;
-    const apply = () => {
-      $$(':scope > li', list).forEach(li => {
-        const grp = li.classList.contains('mdl-grp');
-        li.hidden = brand ? (grp || li.dataset.brand !== brand) : open ? false : (grp || li.dataset.first === undefined);
-      });
-      if (more) {
-        more.hidden = !!brand || brands.length === MODELS.length;
-        more.setAttribute('aria-expanded', open);
-        more.textContent = open ? 'Свернуть' : label;
-      }
-      if (bar) $$('button', bar).forEach(b => b.setAttribute('aria-pressed', b.dataset.brand === brand));
+    const st = { brand: '', area: '', sort: '', shown: page() };
+    const empty = document.createElement('li');
+    empty.className = 'mdl-empty';
+    empty.innerHTML = '<p><b>Нет моделей с такими параметрами.</b> Сбросьте фильтры или напишите нам — подберём модель под вашу комнату.</p><button class="btn btn-line btn-sm" type="button" data-reset>Сбросить фильтры</button>';
+    const result = () => {
+      let r = st.brand ? MODELS.filter(m => m.brand === st.brand) : mixed;
+      if (st.area) r = r.filter(m => bucket(m) === st.area);
+      if (st.sort) r = r.slice().sort((x, y) => st.sort === 'asc' ? x.price_retail_kzt - y.price_retail_kzt : y.price_retail_kzt - x.price_retail_kzt);
+      return r;
     };
-    if (bar && brands.length > 1) {
-      const chip = (b, n, t) => `<button type="button" class="chip" data-brand="${esc(b)}" aria-pressed="false">${esc(t)} <span>${n}</span></button>`;
-      bar.innerHTML = chip('', MODELS.length, 'Все') + brands.map(b => chip(b, byBrand(b).length, b)).join('');
-      bar.hidden = false;
-      bar.addEventListener('click', e => {
-        const b = e.target.closest('button[data-brand]'); if (!b) return;
-        brand = b.dataset.brand; open = false; apply();
-      });
-    }
-    if (more) more.addEventListener('click', () => {
-      open = !open; apply();
-      if (!open) (bar || list).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    const render = (from = 0) => {
+      const r = result(), n = r.length, shown = Math.min(st.shown, n), p = page();
+      if (from) list.append(...r.slice(from, shown).map(m => CARD.get(m)));   // «Показать ещё»: only add, keep the scroll position
+      else list.replaceChildren(...(n ? r.slice(0, shown).map(m => CARD.get(m)) : [empty]));
+      const left = n - shown;
+      bMore.hidden = left <= 0;
+      bMore.textContent = `Показать ещё ${Math.min(p, left)}`;
+      bAll.hidden = left <= p;
+      bAll.textContent = `Весь каталог (${n})`;
+      bLess.hidden = left > 0 || n <= p;
+      count.textContent = !n ? 'Ничего не найдено' : n <= p ? `Найдено: ${models(n)}` : left > 0 ? `Показано ${shown} из ${n}` : `Показаны все ${models(n)}`;
+      moreBar.hidden = !n;
+      $$('button', chips).forEach(b => b.setAttribute('aria-pressed', b.dataset.brand === st.brand));
+      return r;
+    };
+    // the closed select shows a short label («Площадь», «до 25 м²», «Дешевле»); the native picker shows the full options
+    const showSel = sel => { const o = sel.selectedOptions[0], l = sel.closest('.cat-sel'); $('.cat-val', l).textContent = (o && (o.dataset.short || o.text)) || ''; l.classList.toggle('on', !!sel.value); };
+    // filters live in the address (?brand=Gree&area=s&sort=asc#prices), so a filtered catalog can be sent as a link
+    const AREAS = ['s', 'm', 'l'], SORTS = ['asc', 'desc'];
+    const readUrl = () => {
+      try {
+        const q = new URLSearchParams(location.search), b = (q.get('brand') || '').toLowerCase();
+        st.brand = brands.find(x => x.toLowerCase() === b) || '';
+        st.area = AREAS.includes(q.get('area')) ? q.get('area') : '';
+        st.sort = SORTS.includes(q.get('sort')) ? q.get('sort') : '';
+        fArea.value = st.area; fSort.value = st.sort;
+      } catch (_) {}
+    };
+    const writeUrl = () => {
+      try {
+        const u = new URL(location.href);
+        [['brand', st.brand], ['area', st.area], ['sort', st.sort]].forEach(([k, v]) => { if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); });
+        if (u.href !== location.href) history.replaceState(history.state, '', u);
+      } catch (_) {}
+    };
+    const reset = () => { st.shown = page(); showSel(fArea); showSel(fSort); render(); writeUrl(); };
+
+    chips.innerHTML = [['', MODELS.length, 'Все'], ...brands.map(b => [b, MODELS.filter(m => m.brand === b).length, b])]
+      .map(([b, n, t]) => `<button type="button" class="chip" data-brand="${esc(b)}" aria-pressed="false"${b ? ' translate="no"' : ''}>${esc(t)} <span>${n}</span></button>`).join('');
+    chips.addEventListener('click', e => {
+      const b = e.target.closest('button[data-brand]'); if (!b) return;
+      st.brand = b.dataset.brand; reset();
+      b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
     });
-    apply();
+    fArea.addEventListener('change', () => { st.area = fArea.value; reset(); });
+    fSort.addEventListener('change', () => { st.sort = fSort.value; reset(); });
+    bMore.addEventListener('click', () => {
+      const from = list.children.length;
+      st.shown += page(); render(from);
+      const first = list.children[from]; if (first) $('[data-wa]', first).focus({ preventScroll: true });
+    });
+    bAll.addEventListener('click', () => {
+      const from = list.children.length;
+      st.shown = Infinity; render(from);
+      const first = list.children[from]; if (first) $('[data-wa]', first).focus({ preventScroll: true });
+    });
+    bLess.addEventListener('click', () => { reset(); bar.scrollIntoView({ behavior: 'instant', block: 'start' }); bMore.focus({ preventScroll: true }); });
+    list.addEventListener('click', e => {
+      if (e.target.closest('[data-reset]')) {
+        st.brand = st.area = st.sort = ''; fArea.value = fSort.value = ''; reset(); return;
+      }
+      // a click anywhere on a card runs its order button (not when text was selected, e.g. to copy the model name)
+      const c = e.target.closest('.mdl');
+      if (c && !e.target.closest('a, button') && !String(getSelection() || '')) $('[data-wa]', c).click();
+    });
+    let lastPage = page();
+    phone.addEventListener('change', () => { if (st.shown === lastPage) reset(); lastPage = page(); });
+    bar.hidden = false;
+    readUrl();
+    reset();
+    // a brand from the link: bring its chip into the strip's view without moving the page
+    const on = st.brand && $('[aria-pressed="true"]', chips);
+    if (on) chips.scrollLeft += on.getBoundingClientRect().left - chips.getBoundingClientRect().left - 20;
   } else if (list) list.hidden = true;
 }
 
@@ -250,12 +317,6 @@ document.addEventListener('click', e => {
     return;
   }
   if (t.dataset.close !== undefined && layer && layer.contains(t)) { closeLayer(t.tagName === 'A'); }
-});
-
-/* ───────── model cards: a click anywhere on a card runs its own button ───────── */
-$$('.mdl').forEach(card => {
-  const b = $('[data-wa]', card);
-  if (b) card.addEventListener('click', e => { if (!e.target.closest('button, a')) b.click(); });
 });
 
 /* ───────── trust: works and reviews galleries, warranty texts (only what config has) ───────── */
