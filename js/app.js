@@ -31,6 +31,30 @@ if (C.address) { $('#addrText').textContent = C.address; $('#addrItem').hidden =
 if (C.mapEmbedUrl && /^https:\/\//.test(C.mapEmbedUrl)) { $('#mapLink').href = C.mapEmbedUrl; $('#mapItem').hidden = false; }
 const yearEl = $('#year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+/* ───────── prices: models from js/products.js ───────── */
+const money = n => Math.round(n).toLocaleString(C.locale || 'ru-RU') + '\u00a0' + (C.currency || '₸');
+const MODELS = (window.AIRFLOW_MODELS || []).filter(m => m && m.unitPrice > 0);
+const turnkey = m => m.unitPrice + (m.installPrice > 0 ? m.installPrice : (Number(C.standardInstallPrice) || 0));
+const joinAnd = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' и ' + a[a.length - 1] : (a[0] || '');
+
+/* ───────── first screen: cities, terms, lowest turnkey price ───────── */
+{
+  // «в Алматы и Астане»: -а → -е (Астана → Астане), остальные названия не меняются; своя форма — C.citiesIn
+  const inCity = c => /а$/.test(c) ? c.slice(0, -1) + 'е' : c;
+  const where = C.citiesIn || (C.cities && C.cities.length ? 'в ' + joinAnd(C.cities.map(inCity)) : '');
+  if (where) $$('[data-cities-in]').forEach(e => { e.textContent = where; });
+  const w = $('.hero-usp [data-warranty]');
+  if (w) { if (C.warrantyText) w.textContent = C.warrantyText; else w.hidden = true; }
+  const k = $('.hero-usp [data-kaspi]'); if (k) k.hidden = !C.kaspiInstallment;
+  const n = $('.hero-usp [data-installs]');
+  if (n && C.installsCount) { n.textContent = C.installsCount + ' установок'; n.hidden = false; }
+  const hp = $('.hero-price');
+  if (hp) {
+    if (MODELS.length) $('[data-min-price]', hp).textContent = money(Math.min(...MODELS.map(turnkey)));
+    else hp.hidden = true;
+  }
+}
+
 /* ───────── overlays (drawer, modals, sheets, menu) ───────── */
 const scrim = $('#scrim'), mnav = $('#mnav'), burger = $('#burger');
 let layer = null, lastFocus = null;
@@ -253,8 +277,6 @@ const navIO = new IntersectionObserver(es => {
   });
 }, { rootMargin: '-45% 0px -50% 0px' });
 navMap.forEach(([s]) => { const el = $(s); if (el) navIO.observe(el); });
-
-requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
 
 /* ───────── prices: photo follows the row ───────── */
 {
