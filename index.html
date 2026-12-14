@@ -152,28 +152,38 @@
 
 <!-- ═════ PRICES ═════ -->
 <section class="band prices" id="prices" aria-labelledby="price-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="h2" id="price-h">Цены <em>под ключ</em></h2>
+      <p class="lead">Кондиционер Almacom и стандартный монтаж одной суммой. Модель подбираем по площади комнаты.</p>
+    </div>
+    <!-- карточки строит js/app.js из js/products.js -->
+    <ul class="models" id="models" aria-label="Кондиционеры Almacom с установкой"></ul>
+    <div class="models-more"><button class="btn btn-line" id="modelsMore" type="button" aria-controls="models" aria-expanded="false" hidden>Показать все модели</button></div>
+    <div class="pr-other">
+      <p><b>LG, Gree и другие бренды</b> — подберём модель под вашу комнату и назовём цену в WhatsApp</p>
+      <a class="btn btn-dark" data-wa="prices-other" href="https://wa.me/77029216784" target="_blank" rel="noopener"><svg class="ico"><use href="#i-chat"/></svg>Написать в WhatsApp</a>
+    </div>
+  </div>
   <div class="wrap pricing">
     <div class="pr-side">
-      <h2 class="h2" id="price-h">Понятно <em>о стоимости</em></h2>
-      <p class="lead">Стоимость зависит от оборудования, условий монтажа и объёма работ.</p>
+      <h3 class="h2 pr-h" id="works-h">Цены <em>на работы</em></h3>
+      <p class="lead">Стоимость зависит от условий монтажа и объёма работ.</p>
       <figure class="pr-ph" aria-hidden="true">
-        <img src="assets/consult.webp" alt="Мастер AIRFLOW показывает клиентке место для внутреннего блока" data-k="unit" width="1120" height="840" loading="lazy" decoding="async" class="on">
-        <img src="assets/service-install.webp" alt="Мастер AIRFLOW вакуумирует систему после монтажа, пол укрыт плёнкой" data-k="install" width="1280" height="960" loading="lazy" decoding="async">
-        <img src="assets/stage-chase.webp" alt="Мастер AIRFLOW закладывает трассу в штробу во время ремонта" data-k="stage" width="1080" height="810" loading="lazy" decoding="async">
-        <img src="assets/case-almaty-clean.webp" alt="Мастер AIRFLOW чистит внутренний блок кондиционера под защитным чехлом" data-k="clean" width="1080" height="810" loading="lazy" decoding="async">
-        <img src="assets/cat-inverter.webp" alt="Мастер AIRFLOW проверяет температуру воздуха из кондиционера" data-k="diag" width="960" height="720" loading="lazy" decoding="async">
-        <figcaption><span id="prCap">Продажа сплит-системы</span><b id="prCapP">от 150 000 ₸</b></figcaption>
+        <img src="assets/service-install.webp" alt="" data-k="install" width="1280" height="960" loading="lazy" decoding="async" class="on">
+        <img src="assets/stage-chase.webp" alt="" data-k="stage" width="1080" height="810" loading="lazy" decoding="async">
+        <img src="assets/case-almaty-clean.webp" alt="" data-k="clean" width="1080" height="810" loading="lazy" decoding="async">
+        <img src="assets/cat-inverter.webp" alt="" data-k="diag" width="960" height="720" loading="lazy" decoding="async">
+        <figcaption><span id="prCap">Стандартная установка</span><b id="prCapP">от 45 000 ₸</b></figcaption>
       </figure>
       <a class="btn btn-dark" data-wa="prices-works" href="https://wa.me/77029216784" target="_blank" rel="noopener">Рассчитать стоимость <svg class="ico ico-go"><use href="#i-go"/></svg></a>
     </div>
     <div class="pr-list">
-      <h3 class="pr-group">Бытовые кондиционеры</h3>
-      <ul>
-        <li><button class="pr-row" data-service="Купить кондиционер с установкой" data-ph="unit"><span class="pr-t"><b>Продажа сплит-системы</b><span>Подбор оборудования под площадь и задачи. Монтаж рассчитывается отдельно.</span></span><span class="pr-p"><small>от</small> 150 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
-        <li><button class="pr-row" data-service="Только установка" data-ph="install"><span class="pr-t"><b>Стандартная установка</b><span>Трасса до 3&nbsp;м, кронштейны, вакуумирование, запуск и гарантия на работы.</span></span><span class="pr-p"><small>от</small> 45 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
-        <li><button class="pr-row" data-service="Только установка" data-ph="stage"><span class="pr-t"><b>Монтаж в два этапа</b><span>Штробление и закладка трассы во время ремонта, установка блоков после отделки.</span></span><span class="pr-p"><small>от</small> 80 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
-        <li><button class="pr-row" data-service="Чистка и обслуживание" data-ph="clean"><span class="pr-t"><b>Чистка и обслуживание</b><span>Мойка внутреннего и наружного блоков, чистка дренажа и проверка давления.</span></span><span class="pr-p"><small>от</small> 12 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
-        <li><button class="pr-row" data-service="Ремонт / диагностика" data-ph="diag"><span class="pr-t"><b>Диагностика</b><span>Поиск неисправности и точная смета. При согласии на ремонт&nbsp;— бесплатно.</span></span><span class="pr-p"><small>от</small> 5 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
+      <ul aria-labelledby="works-h">
+        <li><button class="pr-row" data-service="Только установка" data-ph="install"><span class="pr-t"><b>Стандартная установка</b><span data-install-desc>Трасса до 3&nbsp;м, кронштейны, вакуумирование и запуск.</span></span><span class="pr-p" data-price="install"><small>от</small> 45 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
+        <li><button class="pr-row" data-service="Только установка" data-ph="stage"><span class="pr-t"><b>Монтаж в два этапа</b><span>Штробление и закладка трассы во время ремонта, установка блоков после отделки.</span></span><span class="pr-p" data-price="twoStage"><small>от</small> 80 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
+        <li><button class="pr-row" data-service="Чистка и обслуживание" data-ph="clean"><span class="pr-t"><b>Чистка и обслуживание</b><span>Мойка внутреннего и наружного блоков, чистка дренажа и проверка давления.</span></span><span class="pr-p" data-price="cleaning"><small>от</small> 12 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
+        <li><button class="pr-row" data-service="Ремонт / диагностика" data-ph="diag"><span class="pr-t"><b>Диагностика</b><span>Поиск неисправности и точная смета. При согласии на ремонт&nbsp;— бесплатно.</span></span><span class="pr-p" data-price="diagnostics"><small>от</small> 5 000 ₸</span><span class="pr-go" aria-hidden="true"><svg class="ico"><use href="#i-go"/></svg></span></button></li>
       </ul>
     </div>
   </div>
@@ -206,32 +216,16 @@
   <div class="wrap">
     <div class="head">
       <h2 class="h2" id="sv-h">Полный цикл <em>климатических работ</em></h2>
-      <p class="lead">Продаём, устанавливаем и обслуживаем. Оставьте заявку на любую услугу, и мы назовём стоимость до начала работ.</p>
+      <p class="lead">Продаём, устанавливаем, чистим и ремонтируем. Стоимость называем до начала работ.</p>
     </div>
-    <div class="svc">
-      <article class="sv"><span class="si"><svg class="ico"><use href="#i-box"/></svg></span><h3>Продажа</h3><p>Бытовые и полупромышленные системы ведущих брендов под задачу и бюджет.</p><button class="link-go" data-service="Купить кондиционер с установкой">Оставить заявку <svg class="ico"><use href="#i-go"/></svg></button></article>
-      <article class="sv sv-ph sv-wide">
-        <img src="assets/install.webp" alt="Мастер AIRFLOW подключает внутренний блок, рядом на стене вакуумный насос" width="1600" height="893" loading="lazy" decoding="async" style="object-position:50% 35%">
-        <div class="sv-in"><h3>Установка</h3><p>Замер, согласование места блоков, монтаж трассы, вакуумирование и пусконаладка. Убираем за собой.</p><button class="link-go" data-service="Только установка">Оставить заявку <svg class="ico"><use href="#i-go"/></svg></button></div>
-      </article>
-      <article class="sv sv-ph">
-        <img src="assets/clean.webp" alt="Мастер AIRFLOW протирает теплообменник внутреннего блока" width="1600" height="893" loading="lazy" decoding="async" style="object-position:50% 30%">
-        <div class="sv-in"><h3>Чистка</h3><p>Чистка внутреннего блока, теплообменника и дренажа.</p><button class="link-go" data-service="Чистка и обслуживание">Оставить заявку <svg class="ico"><use href="#i-go"/></svg></button></div>
-      </article>
-      <article class="sv sv-ph">
-        <img src="assets/cat-inverter.webp" alt="Мастер AIRFLOW проверяет работу кондиционера" width="960" height="720" loading="lazy" decoding="async" style="object-position:45% 30%">
-        <div class="sv-in"><h3>Обслуживание</h3><p>Проверка давления, электрики, дренажа и работы во всех режимах.</p><button class="link-go" data-service="Чистка и обслуживание">Оставить заявку <svg class="ico"><use href="#i-go"/></svg></button></div>
-      </article>
-      <article class="sv sv-ph">
-        <img src="assets/freon.webp" alt="Мастер AIRFLOW заправляет кондиционер фреоном у наружного блока на балконе" width="1600" height="893" loading="lazy" decoding="async" style="object-position:68% 45%">
-        <div class="sv-in"><h3>Заправка фреоном</h3><p>Поиск утечек и дозаправка хладагентом по давлению и весу.</p><button class="link-go" data-service="Ремонт / диагностика">Оставить заявку <svg class="ico"><use href="#i-go"/></svg></button></div>
-      </article>
-      <article class="sv sv-ph">
-        <img src="assets/cat-commercial.webp" alt="Мастер AIRFLOW проверяет систему кондиционирования тестером" width="960" height="720" loading="lazy" decoding="async" style="object-position:50% 35%">
-        <div class="sv-in"><h3>Ремонт</h3><p>Диагностика, замена плат, датчиков и вентиляторов. Стоимость называем до начала ремонта.</p><button class="link-go" data-service="Ремонт / диагностика">Оставить заявку <svg class="ico"><use href="#i-go"/></svg></button></div>
-      </article>
-      <article class="sv sv-dark"><span class="si"><svg class="ico"><use href="#i-headset"/></svg></span><h3>Другая задача?</h3><p>Опишите её, и мы подскажем решение, сроки и стоимость.</p><a class="btn btn-milk btn-sm" data-wa="services" href="https://wa.me/77029216784" target="_blank" rel="noopener">Обсудить задачу</a></article>
-    </div>
+    <ul class="svl">
+      <li><img src="assets/consult.webp" alt="" width="1120" height="840" loading="lazy" decoding="async"><div><h3>Продажа</h3><p>Бытовые и полупромышленные системы под задачу и бюджет.</p></div></li>
+      <li><img src="assets/install.webp" alt="" width="1600" height="893" loading="lazy" decoding="async" style="object-position:50% 35%"><div><h3>Установка</h3><p>Замер, монтаж трассы, вакуумирование и пусконаладка. Убираем за собой.</p></div></li>
+      <li><img src="assets/clean.webp" alt="" width="1600" height="893" loading="lazy" decoding="async" style="object-position:50% 30%"><div><h3>Чистка и обслуживание</h3><p>Чистка блоков, теплообменника и дренажа, проверка давления.</p></div></li>
+      <li><img src="assets/freon.webp" alt="" width="1600" height="893" loading="lazy" decoding="async" style="object-position:68% 45%"><div><h3>Заправка фреоном</h3><p>Поиск утечек и дозаправка хладагентом по давлению и весу.</p></div></li>
+      <li><img src="assets/cat-commercial.webp" alt="" width="960" height="720" loading="lazy" decoding="async" style="object-position:50% 35%"><div><h3>Ремонт</h3><p>Замена плат, датчиков и вентиляторов. Стоимость называем до начала ремонта.</p></div></li>
+    </ul>
+    <div class="svl-cta"><a class="btn btn-dark" data-wa="services" href="https://wa.me/77029216784" target="_blank" rel="noopener"><svg class="ico"><use href="#i-chat"/></svg>Написать в WhatsApp</a><span>Другая задача? Опишите её, и мы подскажем решение и стоимость.</span></div>
   </div>
 </section>
 

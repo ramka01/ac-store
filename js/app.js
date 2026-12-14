@@ -47,6 +47,52 @@ const MODELS = (window.AIRFLOW_MODELS || []).filter(m => m && m.unitPrice > 0);
 const turnkey = m => m.unitPrice + (m.installPrice > 0 ? m.installPrice : (Number(C.standardInstallPrice) || 0));
 const joinAnd = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' и ' + a[a.length - 1] : (a[0] || '');
 
+/* ───────── prices: model cards (4 popular first, the rest under «Показать все») ───────── */
+{
+  const list = $('#models'), more = $('#modelsMore'), SHOWN = 4;
+  if (list && MODELS.length) {
+    const sorted = MODELS.map((m, i) => ({ m, i })).sort((a, b) => (!!b.m.popular - !!a.m.popular) || (turnkey(a.m) - turnkey(b.m)) || (a.i - b.i)).map(x => x.m);
+    const card = (m, extra) => {
+      const name = `${m.brand} ${m.model}`, parts = [m.series, m.inverter ? 'инвертор' : '', m.wifi ? 'Wi-Fi' : ''].filter(Boolean), meta = parts.join(' · ');
+      const text = `Здравствуйте! Хочу эту модель: ${name}${meta ? ' (' + meta + ')' : ''}, для комнаты до ${m.area} м². На сайте цена под ключ от ${money(turnkey(m))}.`;
+      return `<li class="mdl"${extra ? ' data-extra hidden' : ''}>
+        <div class="mdl-ph"><img src="assets/cat-inverter.webp" alt="" width="960" height="720" loading="lazy" decoding="async"></div>
+        <div class="mdl-in">
+          <h3>${esc(name)}</h3>
+          ${meta ? `<p class="mdl-meta">${parts.map(x => `<span>${esc(x)}</span>`).join(' · ')}</p>` : ''}
+          <p class="mdl-area">${ico('area')}Для комнаты до ${esc(m.area)} м²</p>
+          <p class="mdl-price"><small>от</small> ${money(turnkey(m))}</p>
+          <p class="mdl-note">Включён стандартный монтаж: трасса до 3\u00a0м, кронштейны, вакуумирование, запуск</p>
+          <a class="btn btn-dark btn-sm btn-block" data-wa="prices-model" data-wa-text="${esc(text)}" target="_blank" rel="noopener">Хочу эту модель</a>
+        </div>
+      </li>`;
+    };
+    list.innerHTML = sorted.map((m, i) => card(m, i >= SHOWN)).join('');
+    $$('[data-wa]', list).forEach(setWa);
+    if (sorted.length > SHOWN && more) {
+      const label = `Показать все модели (${sorted.length})`;
+      more.textContent = label; more.hidden = false;
+      more.addEventListener('click', () => {
+        const open = more.getAttribute('aria-expanded') !== 'true';
+        $$('[data-extra]', list).forEach(li => { li.hidden = !open; });
+        more.setAttribute('aria-expanded', open);
+        more.textContent = open ? 'Свернуть' : label;
+        if (!open) list.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      });
+    }
+  } else if (list) list.hidden = true;
+}
+
+/* ───────── prices: works (standardInstallPrice and workPrices from config) ───────── */
+{
+  const P = Object.assign({ install: C.standardInstallPrice }, C.workPrices || {});
+  $$('[data-price]').forEach(el => {
+    const v = Number(P[el.dataset.price]);
+    if (v > 0) el.innerHTML = `<small>от</small> ${money(v)}`;
+    else el.closest('li').hidden = true;
+  });
+}
+
 /* ───────── first screen: cities, terms, lowest turnkey price ───────── */
 {
   // «в Алматы и Астане»: -а → -е (Астана → Астане), остальные названия не меняются; своя форма — C.citiesIn
@@ -116,9 +162,9 @@ document.addEventListener('click', e => {
   if (t.dataset.close !== undefined && layer && layer.contains(t)) { closeLayer(t.tagName === 'A'); }
 });
 
-/* ───────── services: a click anywhere on a card runs its own button ───────── */
-$$('.sv').forEach(card => {
-  const b = $('[data-service],[data-wa]', card);
+/* ───────── model cards: a click anywhere on a card runs its own button ───────── */
+$$('.mdl').forEach(card => {
+  const b = $('[data-wa]', card);
   if (b) card.addEventListener('click', e => { if (!e.target.closest('button, a')) b.click(); });
 });
 
@@ -230,7 +276,7 @@ navMap.forEach(([s]) => { const el = $(s); if (el) navIO.observe(el); });
 
 /* ───────── prices: photo follows the row ───────── */
 {
-  const ph = $('.pr-ph'), cap = $('#prCap'), capP = $('#prCapP'), rows = $$('.pr-row');
+  const ph = $('.pr-ph'), cap = $('#prCap'), capP = $('#prCapP'), rows = $$('.pr-row').filter(r => !r.closest('li').hidden);
   if (ph && rows.length) {
     const show = row => {
       rows.forEach(r => r.classList.toggle('on', r === row));
