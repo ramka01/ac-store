@@ -100,15 +100,9 @@ ul, ol { margin: 0; padding: 0; list-style: none }
 .link-go:hover .ico { transform: translateX(4px) }
 /* Instagram next to WhatsApp */
 .wa-ig { display: inline-flex; align-items: center; gap: 8px }
-.btn-ig { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1px var(--line2); transition: box-shadow .18s var(--ease), transform .18s var(--ease) }
-.btn-ig img { width: 28px; height: 28px }
-.btn-ig:hover { box-shadow: inset 0 0 0 1px var(--ink) }
-.btn-ig:active { transform: scale(.96) }
-.on-photo .btn-ig { box-shadow: none }
-.on-photo .btn-ig:hover { box-shadow: inset 0 0 0 2px var(--ice) }
-.ig-mini { width: 17px; height: 17px; flex: none }
-.ftr ul .ig-mini { margin-right: 8px }
-@media (max-width: 600px) { .wa-ig { display: flex; width: 100% } .wa-ig .btn { flex: 1 1 auto; width: auto; min-width: 0 } .wa-ig .btn-ig { order: -1 } }
+.wa-ig .btn.btn-ig { flex: 0 0 54px; width: 54px; padding: 0 } /* beats the mobile full-width .btn rules */
+.btn-ig .ico { width: 20px; height: 20px }
+@media (max-width: 600px) { .wa-ig { display: flex; width: 100% } .wa-ig .btn { flex: 1 1 auto; width: auto; min-width: 0 } .wa-ig .btn.btn-ig { order: -1 } }
 .iconbtn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line2); transition: box-shadow .3s, background .3s; position: relative }
 .iconbtn:hover { box-shadow: inset 0 0 0 1px var(--ink) }
 .dark .iconbtn { color: var(--milk); box-shadow: inset 0 0 0 1px var(--d-line) }
@@ -436,7 +430,6 @@ body.lock { overflow: hidden }
 .dock a:hover { background: var(--beige) }
 .dock .call { background: var(--mid); color: var(--milk) } .dock .call:hover { background: var(--mid2) }
 .dock .ico { width: 20px; height: 20px }
-.dock .ig img { width: 24px; height: 24px }
 .fab .top { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(246,243,236,.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 0 0 1px var(--line), 0 20px 40px -22px rgba(17,29,53,.5); color: var(--mid); opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .5s var(--ease), transform .5s var(--ease), visibility .5s }
 .fab .top.on { opacity: 1; visibility: visible; transform: none }
 .fab .top .ico { width: 18px; height: 18px }
