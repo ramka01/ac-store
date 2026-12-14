@@ -38,7 +38,7 @@ if (C.instagramUrl) $$('[data-ig]').forEach(a => { a.href = C.instagramUrl; });
 if (C.instagramHandle) $$('[data-ig-handle]').forEach(e => { e.textContent = C.instagramHandle; });
 if (C.cities && C.cities.length) $$('[data-cities]').forEach(e => { e.textContent = C.cities.join(' и '); });
 if (C.address) { $('#addrText').textContent = C.address; $('#addrItem').hidden = false; }
-if (C.mapEmbedUrl && /^https:\/\//.test(C.mapEmbedUrl)) { $('#mapLink').href = C.mapEmbedUrl; $('#mapItem').hidden = false; }
+if (C.twoGisUrl && /^https:\/\//.test(C.twoGisUrl)) { $('#mapLink').href = C.twoGisUrl; $('#mapItem').hidden = false; }
 const yearEl = $('#year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 /* ───────── prices: models from js/products.js ───────── */
@@ -168,34 +168,27 @@ $$('.mdl').forEach(card => {
   if (b) card.addEventListener('click', e => { if (!e.target.closest('button, a')) b.click(); });
 });
 
-/* ───────── reviews slider (only when the block is on the page) ───────── */
-const slider = $('#slider'), dots = $('#dots');
-if (slider && dots) {
-const slides = $$('li', slider);
-let pages = 1;
-function slideW() { return slides[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(slider).columnGap) || 0); }
-function layoutDots() {
-  const vis = Math.max(1, Math.round(slider.clientWidth / slideW()));
-  pages = Math.max(1, slides.length - vis + 1);
-  dots.innerHTML = Array.from({ length: pages }, (_, i) => `<button role="tab" aria-label="Отзыв ${i + 1}" data-i="${i}"></button>`).join('');
-  dots.hidden = pages < 2;
-  syncDots();
+/* ───────── trust: works and reviews galleries, warranty texts (only what config has) ───────── */
+function gallery(sel, items, defAlt) {
+  const sec = $(sel); if (!sec) return;
+  const list = (Array.isArray(items) ? items : []).map(x => typeof x === 'string' ? { src: x } : x).filter(x => x && x.src);
+  if (!list.length) return;
+  $('.gal', sec).innerHTML = list.map(x => `<li><a href="${esc(x.src)}" target="_blank" rel="noopener"><img src="${esc(x.src)}" alt="${esc(x.alt || defAlt)}" loading="lazy" decoding="async"></a></li>`).join('');
+  sec.hidden = false;
 }
-function cur() { return Math.round(slider.scrollLeft / slideW()); }
-function syncDots() {
-  const c = Math.min(cur(), pages - 1);
-  $$('button', dots).forEach((b, i) => { b.classList.toggle('on', i === c); b.setAttribute('aria-selected', i === c); });
-  const rc = $('#rCount'); if (rc) rc.textContent = `${String(c + 1).padStart(2, '0')} / ${String(pages).padStart(2, '0')}`;
-  $('#rPrev').disabled = slider.scrollLeft < 4;
-  $('#rNext').disabled = slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 4;
-}
-const go = i => slider.scrollTo({ left: Math.max(0, Math.min(i, pages - 1)) * slideW(), behavior: reduce ? 'auto' : 'smooth' });
-$('#rPrev').addEventListener('click', () => go(cur() - 1));
-$('#rNext').addEventListener('click', () => go(cur() + 1));
-dots.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
-slider.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(cur() + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur() - 1); } });
-let sT; slider.addEventListener('scroll', () => { cancelAnimationFrame(sT); sT = requestAnimationFrame(syncDots); }, { passive: true });
-const sliderRO = new ResizeObserver(layoutDots); sliderRO.observe(slider);
+gallery('#works', C.works, 'Работа AIRFLOW');
+gallery('#reviews', C.reviews, 'Отзыв клиента AIRFLOW');
+{
+  const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+  const adv = $('[data-warranty-adv]');
+  if (adv) {
+    const t = [C.warrantyText, C.installWarrantyText].filter(Boolean).map(cap).join('. ');
+    if (t) $('span', adv).textContent = t; else adv.hidden = true;
+  }
+  if (C.installWarrantyText) {
+    const d = $('[data-install-desc]'); if (d) d.textContent = d.textContent.trim().replace(/\.?$/, '. ') + cap(C.installWarrantyText) + '.';
+    const f = $('[data-faq-install]'); if (f) f.textContent = cap(C.installWarrantyText) + '.';
+  }
 }
 
 /* ───────── FAQ ───────── */

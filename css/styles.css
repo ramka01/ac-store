@@ -346,25 +346,16 @@ select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://ww
 @media (max-width: 900px) { .about { grid-template-columns: minmax(0,1fr) } .about-ph { max-width: 540px } }
 @media (max-width: 520px) { .adv { grid-template-columns: minmax(0,1fr) } }
 
-/* ═════════ REVIEWS ═════════ */
-.reviews { display: grid; grid-template-columns: minmax(0,.75fr) minmax(0,1.25fr); gap: clamp(40px, 6vw, 96px); align-items: start }
-.reviews .h2 { margin: 0 }
-.rv-nav { display: flex; align-items: center; gap: 12px; margin-top: 40px }
-.rv-nav .count { font-size: 14px; color: var(--d-muted); margin-left: 8px; font-variant-numeric: tabular-nums }
-.slider { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none }
-.slider::-webkit-scrollbar { display: none }
-.slider > li { scroll-snap-align: start; min-width: 0 }
-.rcard { display: grid; gap: 32px; padding-right: 4px }
-.rcard p { font-family: var(--display); font-size: clamp(21px, 2vw, 29px); line-height: 1.42; letter-spacing: -.02em; color: var(--milk); font-weight: 500 }
-.who { display: flex; align-items: center; gap: 16px }
-.ava { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--mid); font-weight: 600; font-size: 14.5px; background: var(--ice); flex: none }
-.who b { display: block; font-size: 15px; font-weight: 600; color: var(--milk) }
-.who small { color: var(--d-muted); font-size: 13px }
-.dots { display: flex; gap: 8px; margin-top: 36px }
-.dots button { width: 22px; height: 2px; background: var(--d-line); transition: background .4s, width .5s var(--ease); position: relative }
-.dots button::before { content: ""; position: absolute; inset: -14px -2px }
-.dots button.on { width: 40px; background: var(--ice) }
-@media (max-width: 900px) { .reviews { grid-template-columns: minmax(0,1fr) } .rv-nav { margin-top: 24px } }
+/* ═════════ WORKS & REVIEWS (shown only when config has photos) ═════════ */
+.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px }
+.gal a { display: block; border-radius: var(--r); overflow: hidden; background: var(--beige); isolation: isolate }
+.gal img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .6s var(--ease) }
+.gal-rv { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-items: start }
+.gal-rv a { background: var(--milk2); box-shadow: var(--sh) }
+.gal-rv img { aspect-ratio: auto }
+@media (hover: hover) { .gal a:hover img { transform: scale(1.03) } }
+@media (prefers-reduced-motion: reduce) { .gal a:hover img { transform: none } }
+@media (max-width: 600px) { .gal, .gal-rv { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px } .gal a { border-radius: 14px } }
 
 /* ═════════ FAQ + FORM ═════════ */
 .faqband { overflow: hidden }
@@ -415,6 +406,9 @@ select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://ww
 .ftr ul { display: grid; gap: 0 }
 .ftr ul a, .ftr ul button, .ftr ul span { color: var(--milk); font-size: 15px; min-height: 34px; display: inline-flex; align-items: center; text-align: left; opacity: .9; transition: opacity .3s }
 .ftr ul a:hover, .ftr ul button:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px }
+.ftr ul a.ftr-2gis { gap: 8px; min-height: 44px; margin-top: 8px; padding: 0 18px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(246,243,236,.32) }
+.ftr ul a.ftr-2gis:hover { text-decoration: none; box-shadow: inset 0 0 0 1px var(--milk) }
+.ftr-2gis .ico { width: 17px; height: 17px }
 .ftr .demo-note { color: rgba(246,243,236,.6) }
 .ftr-bot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; font-size: 13px; color: rgba(246,243,236,.6); padding: 24px 0 0; margin-top: clamp(48px, 5vw, 64px); border-top: 1px solid var(--d-line) }
 @media (max-width: 900px) { .ftr-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr) } .ftr-grid > :first-child { grid-column: 1 / -1 } }
