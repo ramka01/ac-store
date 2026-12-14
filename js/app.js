@@ -12,6 +12,43 @@ const ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const waLink = text => 'https://wa.me/' + String(C.whatsapp || '').replace(/\D/g, '') + (text ? '?text=' + encodeURIComponent(text) : '');
 
+/* ───────── analytics: Meta Pixel and Yandex Metrika load only when their IDs are set ───────── */
+const PIXEL = String(C.metaPixelId || '').trim(), YM = String(C.yandexMetrikaId || '').trim();
+if (/^\d+$/.test(PIXEL)) {
+  !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+  window.fbq('init', PIXEL);
+  window.fbq('track', 'PageView');
+}
+if (/^\d+$/.test(YM)) {
+  (function (m, e, t, r, i, k, a) { m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date(); k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a); })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+  window.ym(Number(YM), 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+}
+// safe: does nothing when a script is not set up or failed to load
+function track(fbEvent, goal) {
+  try { if (typeof window.fbq === 'function') window.fbq('track', fbEvent); } catch (_) {}
+  try { if (YM && typeof window.ym === 'function') window.ym(Number(YM), 'reachGoal', goal); } catch (_) {}
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a) return;
+  if (/^https:\/\/wa\.me\//.test(a.href)) track('Contact', 'whatsapp');
+  else if (/^tel:/.test(a.getAttribute('href'))) track('Contact', 'call');
+}, true);
+
+/* ───────── source label for WhatsApp: «[сайт: hero | utm: instagram/winter_test]» ───────── */
+const UTM = (() => {
+  const clean = v => String(v || '').replace(/[^\p{L}\p{N}_.\-]/gu, '').slice(0, 50);
+  let src = '', camp = '';
+  try {
+    const q = new URLSearchParams(location.search);
+    src = clean(q.get('utm_source')); camp = clean(q.get('utm_campaign'));
+    if (src || camp) sessionStorage.setItem('airflow_utm', JSON.stringify({ src, camp }));
+    else { const v = JSON.parse(sessionStorage.getItem('airflow_utm') || 'null'); if (v) { src = clean(v.src); camp = clean(v.camp); } }
+  } catch (_) {}
+  return [src, camp].filter(Boolean).join('/');
+})();
+const waTag = place => `[сайт: ${place}${UTM ? ' | utm: ' + UTM : ''}]`;
+
 /* ───────── contacts from config ───────── */
 $$('[data-phone]').forEach(e => { e.textContent = C.phoneDisplay || ''; });
 $$('[data-tel]').forEach(a => { a.href = 'tel:' + (C.phoneHref || ''); });
@@ -25,7 +62,7 @@ const WA_TEXT = {
   services: 'Здравствуйте! Хочу обсудить задачу по кондиционерам.'
 };
 const waText = a => a.dataset.waText || WA_TEXT[a.dataset.wa] || WA_HELLO;
-const setWa = a => { a.href = waLink(waText(a)); };
+const setWa = a => { a.href = waLink(waText(a) + '\n' + waTag(a.dataset.wa || 'site')); };
 $$('[data-wa]').forEach(setWa);
 if (C.email) {
   $$('[data-email]').forEach(e => { e.textContent = C.email; });
@@ -236,7 +273,8 @@ function bindForm(form) {
     resetMsg(form);
     if (!validate(form)) return;
     const E = form.elements, name = E.name.value.trim(), service = E.service.value, comment = E.comment.value.trim();
-    const text = `Здравствуйте! Заявка с сайта.\nИмя: ${name}\nУслуга: ${service}${comment ? '\nКомментарий: ' + comment : ''}`;
+    const text = `Здравствуйте! Заявка с сайта.\nИмя: ${name}\nУслуга: ${service}${comment ? '\nКомментарий: ' + comment : ''}\n${waTag('request-form')}`;
+    track('Lead', 'form');
     openWa(waLink(text));
     const m = $('.form-msg', form);
     m.className = 'form-msg show ok';

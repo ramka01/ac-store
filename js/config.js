@@ -43,6 +43,13 @@ window.AIRFLOW_CONFIG = {
   works: [],                        // TODO: фото работ, например ['assets/works/1.webp', { src: 'assets/works/2.webp', alt: 'Установка в квартире, Алматы' }]
   reviews: [],                      // TODO: скриншоты отзывов, например ['assets/reviews/1.webp']
 
+  // Аналитика: пока ID пустой, скрипт не загружается
+  metaPixelId: '',                  // TODO: ID пикселя Meta (только цифры)
+  yandexMetrikaId: '',              // TODO: номер счётчика Яндекс Метрики (только цифры)
+
+  // Адрес сайта: canonical, og:url и og:image. При смене поправьте их и в <head> index.html — соцсети читают HTML без скриптов
+  siteUrl: 'https://ramka01.github.io/ac-store/',
+
   currency: '₸',
   locale: 'ru-RU'
 };
