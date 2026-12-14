@@ -89,46 +89,87 @@ if (/^https:\/\//.test(C.siteUrl || '')) {
 }
 
 /* ───────── prices: models from js/products.js ───────── */
-const money = n => Math.round(n).toLocaleString(C.locale || 'ru-RU') + '\u00a0' + (C.currency || '₸');
-const MODELS = (window.AIRFLOW_MODELS || []).filter(m => m && m.unitPrice > 0);
-const turnkey = m => m.unitPrice + (m.installPrice > 0 ? m.installPrice : (Number(C.standardInstallPrice) || 0));
+const money = n => Math.round(n).toLocaleString(C.locale || 'ru-RU') + ' ' + (C.currency || '₸');
+const MODELS = (window.AIRFLOW_MODELS || []).filter(m => m && m.brand && m.model && m.price_retail_kzt > 0);
+const INSTALL = Number(C.standardInstallPrice) || 0;
+const hasCopper = m => /медн/i.test(m.installation_kit || '');
 const joinAnd = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' и ' + a[a.length - 1] : (a[0] || '');
+const plural = (n, f) => f[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2];
 
-/* ───────── prices: model cards (4 popular first, the rest under «Показать все») ───────── */
+/* ───────── prices: model cards, grouped by brand, with a brand filter ─────────
+   «Все»: one model of each brand, the rest under «Показать все модели» (then grouped with brand headings);
+   a brand chip: every model of that brand. */
 {
-  const list = $('#models'), more = $('#modelsMore'), SHOWN = 4;
+  const list = $('#models'), more = $('#modelsMore'), bar = $('#modelsFilter');
   if (list && MODELS.length) {
-    const sorted = MODELS.map((m, i) => ({ m, i })).sort((a, b) => (!!b.m.popular - !!a.m.popular) || (turnkey(a.m) - turnkey(b.m)) || (a.i - b.i)).map(x => x.m);
-    const card = (m, extra) => {
-      const name = `${m.brand} ${m.model}`, parts = [m.series, m.inverter ? 'инвертор' : '', m.wifi ? 'Wi-Fi' : ''].filter(Boolean), meta = parts.join(' · ');
-      const text = `Здравствуйте! Хочу эту модель: ${name}${meta ? ' (' + meta + ')' : ''}, для комнаты до ${m.area} м². На сайте цена под ключ от ${money(turnkey(m))}.`;
-      return `<li class="mdl"${extra ? ' data-extra hidden' : ''}>
-        <div class="mdl-ph"><img src="assets/cat-inverter.webp" alt="" width="960" height="720" loading="lazy" decoding="async"></div>
+    const brands = [...new Set(MODELS.map(m => m.brand))];
+    const byBrand = b => MODELS.filter(m => m.brand === b);
+    const fullName = m => m.model.toLowerCase().startsWith(m.brand.toLowerCase()) ? m.model : `${m.brand} ${m.model}`;
+    const area = m => String(m.area_m2 || '').trim().replace(/\s*-\s*/, '–');
+    const kit = m => {
+      const k = String(m.installation_kit || '').trim();
+      if (!k || /уточн/i.test(k)) return { cls: 'ask', icon: 'info', text: 'уточняйте при заказе' };
+      return { cls: hasCopper(m) ? 'yes' : 'no', icon: hasCopper(m) ? 'check' : 'minus', text: (k.charAt(0).toLowerCase() + k.slice(1)).replace(/(\d) м(?![а-яё])/g, '$1\u00a0м') };
+    };
+    const card = (m, first) => {
+      const isInv = /inverter/i.test(m.type), tags = [isInv ? 'Inverter' : 'On/Off', m.wifi ? 'Wi-Fi' : ''].filter(Boolean);
+      const a = area(m), k = kit(m), name = fullName(m);
+      const text = `Здравствуйте! Хочу эту модель: ${name} (${[m.series, ...tags].filter(Boolean).join(' · ')})${a ? ', для комнаты ' + a + ' м²' : ''}. На сайте цена ${money(m.price_retail_kzt)}.`;
+      const ph = m.photo
+        ? `<img src="${esc(m.photo)}" alt="${esc(name)}" width="720" height="480" loading="lazy" decoding="async">`
+        : `<span class="mdl-ph-brand" aria-hidden="true">${esc(m.brand)}</span>`;
+      return `<li class="mdl" data-brand="${esc(m.brand)}"${first ? ' data-first' : ''}>
+        <div class="mdl-ph${m.photo ? '' : ' mdl-ph-none'}">${ph}</div>
         <div class="mdl-in">
-          <h3>${esc(name)}</h3>
-          ${meta ? `<p class="mdl-meta">${parts.map(x => `<span>${esc(x)}</span>`).join(' · ')}</p>` : ''}
-          <p class="mdl-area">${ico('area')}Для комнаты до ${esc(m.area)} м²</p>
-          <p class="mdl-price"><small>от</small> ${money(turnkey(m))}</p>
-          <p class="mdl-note">Включён стандартный монтаж: трасса до 3\u00a0м, кронштейны, вакуумирование, запуск</p>
+          <h4 class="mdl-t">${esc(m.model)}</h4>
+          <p class="mdl-meta">${esc([m.brand, m.series].filter(Boolean).join(' · '))}</p>
+          <p class="mdl-tags">${tags.map(t => `<span${t === 'Inverter' ? ' class="inv"' : ''}>${esc(t)}</span>`).join('')}</p>
+          <ul class="mdl-spec">
+            ${a ? `<li>${ico('area')}<span>Для комнаты ${esc(a)} м²</span></li>` : ''}
+            <li class="kit-${k.cls}">${ico(k.icon)}<span>Комплектация: ${esc(k.text)}</span></li>
+          </ul>
+          <p class="mdl-price">${money(m.price_retail_kzt)}</p>
           <a class="btn btn-dark btn-sm btn-block" data-wa="prices-model" data-wa-text="${esc(text)}" target="_blank" rel="noopener">Хочу эту модель</a>
         </div>
       </li>`;
     };
-    list.innerHTML = sorted.map((m, i) => card(m, i >= SHOWN)).join('');
+    const head = b => { const n = byBrand(b).length; return `<li class="mdl-grp" data-brand="${esc(b)}" hidden><h3>${esc(b)}</h3><span>${n} ${plural(n, ['модель', 'модели', 'моделей'])}</span></li>`; };
+    list.innerHTML = brands.map(b => head(b) + byBrand(b).map((m, i) => card(m, i === 0)).join('')).join('');
     $$('[data-wa]', list).forEach(setWa);
-    if (sorted.length > SHOWN && more) {
-      const label = `Показать все модели (${sorted.length})`;
-      more.textContent = label; more.hidden = false;
-      more.addEventListener('click', () => {
-        const open = more.getAttribute('aria-expanded') !== 'true';
-        $$('[data-extra]', list).forEach(li => { li.hidden = !open; });
+
+    let brand = '', open = false;
+    const label = `Показать все модели (${MODELS.length})`;
+    const apply = () => {
+      $$(':scope > li', list).forEach(li => {
+        const grp = li.classList.contains('mdl-grp');
+        li.hidden = brand ? (grp || li.dataset.brand !== brand) : open ? false : (grp || li.dataset.first === undefined);
+      });
+      if (more) {
+        more.hidden = !!brand || brands.length === MODELS.length;
         more.setAttribute('aria-expanded', open);
         more.textContent = open ? 'Свернуть' : label;
-        if (!open) list.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      }
+      if (bar) $$('button', bar).forEach(b => b.setAttribute('aria-pressed', b.dataset.brand === brand));
+    };
+    if (bar && brands.length > 1) {
+      const chip = (b, n, t) => `<button type="button" class="chip" data-brand="${esc(b)}" aria-pressed="false">${esc(t)} <span>${n}</span></button>`;
+      bar.innerHTML = chip('', MODELS.length, 'Все') + brands.map(b => chip(b, byBrand(b).length, b)).join('');
+      bar.hidden = false;
+      bar.addEventListener('click', e => {
+        const b = e.target.closest('button[data-brand]'); if (!b) return;
+        brand = b.dataset.brand; open = false; apply();
       });
     }
+    if (more) more.addEventListener('click', () => {
+      open = !open; apply();
+      if (!open) (bar || list).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    });
+    apply();
   } else if (list) list.hidden = true;
 }
+
+/* ───────── prices: «монтаж считается отдельно: стандартная установка от …» ───────── */
+$$('[data-install-from]').forEach(e => { if (INSTALL > 0) e.textContent = `: стандартная установка от ${money(INSTALL)}`; else e.remove(); });
 
 /* ───────── prices: works (standardInstallPrice and workPrices from config) ───────── */
 {
@@ -140,7 +181,7 @@ const joinAnd = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' и ' + a[a.len
   });
 }
 
-/* ───────── first screen: cities, terms, lowest turnkey price ───────── */
+/* ───────── first screen: cities, terms, lowest price with installation ───────── */
 {
   // «в Алматы и Астане»: -а → -е (Астана → Астане), остальные названия не меняются; своя форма — C.citiesIn
   const inCity = c => /а$/.test(c) ? c.slice(0, -1) + 'е' : c;
@@ -153,7 +194,9 @@ const joinAnd = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' и ' + a[a.len
   if (n && C.installsCount) { n.textContent = C.installsCount + ' установок'; n.hidden = false; }
   const hp = $('.hero-price');
   if (hp) {
-    if (MODELS.length) $('[data-min-price]', hp).textContent = money(Math.min(...MODELS.map(turnkey)));
+    // lowest price of a model that comes with copper pipes + standard installation
+    const kit = MODELS.filter(hasCopper);
+    if (kit.length && INSTALL > 0) $('[data-min-price]', hp).textContent = money(Math.min(...kit.map(m => m.price_retail_kzt)) + INSTALL);
     else hp.hidden = true;
   }
 }
